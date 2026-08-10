@@ -1,4 +1,5 @@
 import "@mantine/core/styles.css";
+import "@mantine/dates/styles.css";
 import "@mantine/notifications/styles.css";
 import "../globals.css";
 import { Nunito as Font } from "next/font/google";
@@ -6,6 +7,10 @@ import { ColorSchemeScript, MantineProvider } from "@mantine/core";
 import { FC, ReactNode } from "react";
 import { Notifications } from "@mantine/notifications";
 import Footer from "@/components/Footer";
+import ReleaseNotesModal from "@/components/ReleaseNotesModal";
+import CarConfiguration from "@/components/CarConfiguration";
+import { ZustandMigration } from "@/components/ZustandMigration";
+import { StationFetcher } from "@/components/StationFetcher";
 import { theme } from "@/theme";
 import { notFound } from "next/navigation";
 import { DEFAULT_LOCALE, NOTIFICATION_TIMEOUT } from "@/model/constants";
@@ -114,6 +119,10 @@ const Layout: FC<Props> = async ({ children, params }) => {
                             limit={2}
                             transitionDuration={500}
                         />
+                        <ZustandMigration />
+                        <StationFetcher />
+                        <ReleaseNotesModal />
+                        <CarConfiguration />
                         {children}
                         <Footer locale={locale as LocaleType} />
                     </MantineProvider>
