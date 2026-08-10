@@ -68,6 +68,8 @@ export type StationFilter = {
 };
 
 export type CarConfiguration = {
+    id: string;
+    name: string;
     averageConsumption100Km?: number;
     refillVolume?: number;
     inclusiveReturnTravel: boolean;
@@ -76,4 +78,14 @@ export type CarConfiguration = {
 
 export type CalculatedStation = Station & {
     refillPrice?: number;
+};
+
+export type RefillEntry = {
+    id: string;
+    carId: string;
+    date: string;
+    mileage: number; // km
+    volume: number; // liters
+    price: number; // price per liter
+    totalPrice: number; // total price paid
 };
