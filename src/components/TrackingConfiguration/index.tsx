@@ -2,22 +2,25 @@
 
 import { FC, memo, useCallback, useEffect, useState } from "react";
 import { useDisclosure } from "@mantine/hooks";
-import useTracking from "@/hooks/useTracking";
+import { useTrackingStore } from "@/store/useTrackingStore";
 import { useTranslations } from "next-intl";
 import { Anchor, Button, Group, Modal, Text } from "@mantine/core";
 import { LS_ALLOW_TRACKING_OLD } from "@/model/constants";
 
 const TrackingConfiguration: FC = () => {
     const t = useTranslations();
-    const { trackEvent, allowTracking, setAllowTracking } = useTracking();
+    const allowTracking = useTrackingStore((state) => state.allowTracking);
+    const setAllowTracking = useTrackingStore(
+        (state) => state.setAllowTracking,
+    );
     const [showModal, { open, close }] = useDisclosure(false);
     const [hydrated, setHydrated] = useState(false);
 
     useEffect(() => {
-        setTimeout(() => setHydrated(true), 0);
+        const handle = requestAnimationFrame(() => setHydrated(true));
         localStorage.removeItem(LS_ALLOW_TRACKING_OLD); // TODO remove in upcoming changes
-        trackEvent();
-    }, [trackEvent]);
+        return () => cancelAnimationFrame(handle);
+    }, []);
 
     useEffect(() => {
         if (hydrated && typeof allowTracking !== "boolean") {
@@ -39,7 +42,7 @@ const TrackingConfiguration: FC = () => {
     return (
         <>
             <Modal
-                title={<Text size="xl">{t("label.manage-tracking")}</Text>}
+                title={t("label.manage-tracking")}
                 opened={showModal}
                 onClose={close}
             >

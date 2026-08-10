@@ -1,9 +1,9 @@
 "use client";
 
 import { FC, memo, useCallback } from "react";
-import { ActionIcon, Modal, rem, Text, Tooltip } from "@mantine/core";
+import { ActionIcon, Modal, rem, Tooltip } from "@mantine/core";
 import { IconSettingsSearch } from "@tabler/icons-react";
-import { useStationsContext } from "@/context/StationsContext";
+import { useStationStore } from "@/store/useStationStore";
 import { useDisclosure } from "@mantine/hooks";
 import { useTranslations } from "next-intl";
 import { StationFilter } from "@/model";
@@ -18,7 +18,7 @@ type StationFilterButtonProps = {
 
 const StationFilterButton: FC<StationFilterButtonProps> = ({ size = "xl" }) => {
     const t = useTranslations();
-    const { setStationConfig } = useStationsContext();
+    const setStationConfig = useStationStore((state) => state.setStationConfig);
     const [showModal, { open, close }] = useDisclosure(false);
     const { trackEvent } = useTracking();
 
@@ -44,7 +44,7 @@ const StationFilterButton: FC<StationFilterButtonProps> = ({ size = "xl" }) => {
             <Modal
                 opened={showModal}
                 onClose={close}
-                title={<Text size="xl">{t("label.search-settings")}</Text>}
+                title={t("label.search-settings")}
             >
                 <StationFilterForm
                     onSubmit={onSubmit}
@@ -53,6 +53,7 @@ const StationFilterButton: FC<StationFilterButtonProps> = ({ size = "xl" }) => {
             </Modal>
             <Tooltip label={t("label.search-settings")}>
                 <ActionIcon
+                    variant="light"
                     size={size}
                     onClick={onOpenFilter}
                 >

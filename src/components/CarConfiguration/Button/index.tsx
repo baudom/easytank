@@ -3,7 +3,7 @@
 import { FC } from "react";
 import { IconCar } from "@tabler/icons-react";
 import { ActionIcon, Tooltip, rem } from "@mantine/core";
-import { useCarConfiguration } from "@/context/CarConfigurationContext";
+import { useCarStore } from "@/store/useCarStore";
 import { useTranslations } from "next-intl";
 
 type CarConfigurationButtonProps = {
@@ -13,7 +13,7 @@ type CarConfigurationButtonProps = {
 const CarConfigurationButton: FC<CarConfigurationButtonProps> = ({
     size = "xl",
 }) => {
-    const { showModal } = useCarConfiguration();
+    const showModal = useCarStore((state) => state.showModal);
     const t = useTranslations();
 
     return (

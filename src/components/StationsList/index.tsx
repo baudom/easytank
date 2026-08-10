@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useMemo } from "react";
-import { useStationsContext } from "@/context/StationsContext";
+import { useStationStore } from "@/store/useStationStore";
 import { Box, Grid, Text } from "@mantine/core";
 import FeatureSection from "@/components/FeatureSection";
 import StationCard from "@/components/StationCard";
@@ -17,7 +17,9 @@ const baseGrid = {
 
 const StationsList: FC = () => {
     const t = useTranslations();
-    const { stations, loading, stationConfig } = useStationsContext();
+    const stations = useStationStore((state) => state.stations);
+    const loading = useStationStore((state) => state.loading);
+    const stationConfig = useStationStore((state) => state.stationConfig);
 
     const filteredStations = useMemo(
         () =>

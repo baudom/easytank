@@ -16,14 +16,15 @@ import {
     RadiusType,
     radiusTypes,
 } from "@/model";
-import { useStationsContext } from "@/context/StationsContext";
+import { useStationStore } from "@/store/useStationStore";
 import { useTranslations } from "next-intl";
 import useTracking from "@/hooks/useTracking";
 
 type StationFilterProps = {};
 
 const StationFilter: FC<StationFilterProps> = () => {
-    const { stationConfig, setStationConfig } = useStationsContext();
+    const stationConfig = useStationStore((state) => state.stationConfig);
+    const setStationConfig = useStationStore((state) => state.setStationConfig);
     const { trackFuelTypeChange, trackRadiusChange } = useTracking();
     const t = useTranslations();
     const [hydrated, setHydrated] = useState(false);

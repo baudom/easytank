@@ -2,7 +2,7 @@ import { FC, memo } from "react";
 import { Box, Button, Group, rem, Text, useMantineTheme } from "@mantine/core";
 import { IconReceipt2 } from "@tabler/icons-react";
 import { CalculatedStation } from "@/model";
-import { useCarConfiguration } from "@/context/CarConfigurationContext";
+import { useCarStore } from "@/store/useCarStore";
 import { useTranslations } from "next-intl";
 import { mapPrice } from "@/helper/mappings";
 import RydSection from "@/components/StationCard/RydSection";
@@ -14,7 +14,7 @@ const EfficiencySection: FC<EfficiencySectionProps> = ({
     isRydSupportedBrand,
 }) => {
     const t = useTranslations();
-    const { showModal } = useCarConfiguration();
+    const showModal = useCarStore((state) => state.showModal);
     const { colors } = useMantineTheme();
 
     return (
