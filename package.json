@@ -24,7 +24,7 @@
         "@mantine/hooks": "^7.17.8",
         "@mantine/notifications": "^7.17.8",
         "@tabler/icons-react": "3.34.1",
-        "next": "16.4.3",
+        "next": "16.4.5",
         "next-intl": "^4.9.2",
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
@@ -54,6 +54,5 @@
         "semantic-release": "^25.0.3",
         "typescript": "^5",
         "typescript-eslint": "^8.56.1"
-    },
-    "packageManager": "yarn@1.22.19+sha1.4ba7fc5c6e704fce2066ecbfb0b0d8976fe62447"
+    }
 }
