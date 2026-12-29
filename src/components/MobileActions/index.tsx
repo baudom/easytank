@@ -16,8 +16,8 @@ import StationFilterButton from "@/components/StationFilter/Button";
 import CarConfigurationButton from "@/components/CarConfiguration/Button";
 import UserLocation from "@/components/LocationSerach/UserLocation";
 import { useStationStore } from "@/store/useStationStore";
-import { useRouter } from "next/navigation";
-import { useLocale } from "next-intl";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { buildLogbookRoute } from "@/util/routes";
 
 const iconStyle = { width: rem(24), height: rem(24) };
@@ -31,9 +31,9 @@ const MobileActions: FC = () => {
     const [lastScrollY, setLastScrollY] = useState(0);
     const [visible, setVisible] = useState(true);
     const [fabOpened, setFabOpened] = useState(false);
-    const { setCoords } = useStationStore();
-    const router = useRouter();
+    const setCoords = useStationStore((state) => state.setCoords);
     const locale = useLocale();
+    const t = useTranslations();
 
     useEffect(() => {
         // Hide on scroll down, show on scroll up
@@ -109,13 +109,11 @@ const MobileActions: FC = () => {
                                             size={ACTION_SIZE}
                                         />
                                         <ActionIcon
+                                            component={Link}
+                                            href={buildLogbookRoute(locale)}
                                             size={ACTION_SIZE}
                                             variant="filled"
-                                            onClick={() =>
-                                                router.push(
-                                                    buildLogbookRoute(locale),
-                                                )
-                                            }
+                                            aria-label={t("label.refill-log")}
                                         >
                                             <IconBook style={iconStyle} />
                                         </ActionIcon>

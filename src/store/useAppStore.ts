@@ -1,20 +1,41 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 
-interface AppState {
+type AppStoreState = {
     lastVisitedVersion: string | undefined;
-    setLastVisitedVersion: (version: string) => void;
-}
+    _hasHydrated: boolean;
+    hasMigrated: boolean;
+};
 
-export const useAppStore = create<AppState>()(
+type AppStoreActions = {
+    setLastVisitedVersion: (version: string) => void;
+    setHasHydrated: (hydrated: boolean) => void;
+    setHasMigrated: (migrated: boolean) => void;
+};
+
+export type AppStore = AppStoreState & AppStoreActions;
+
+export const useAppStore = create<AppStore>()(
     persist(
         (set) => ({
             lastVisitedVersion: undefined,
+            _hasHydrated: false,
+            hasMigrated: false,
             setLastVisitedVersion: (lastVisitedVersion) =>
                 set({ lastVisitedVersion }),
+            setHasHydrated: (_hasHydrated) => set({ _hasHydrated }),
+            setHasMigrated: (hasMigrated) => set({ hasMigrated }),
         }),
         {
             name: "zustand_app_state",
+            version: 1,
+            storage: createJSONStorage(() => localStorage),
+            partialize: (state) => ({
+                lastVisitedVersion: state.lastVisitedVersion,
+            }),
+            onRehydrateStorage: () => (state) => {
+                state?.setHasHydrated(true);
+            },
         },
     ),
 );

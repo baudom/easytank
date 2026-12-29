@@ -24,6 +24,7 @@ import UserLocation from "@/components/LocationSerach/UserLocation";
 import { PARAM_SEARCH } from "@/model/nominatim";
 import { LastSearchTermType, Location } from "@/model";
 import { useStationStore } from "@/store/useStationStore";
+import { useAppStore } from "@/store/useAppStore";
 import { useLocale, useTranslations } from "next-intl";
 import StationFilterButton from "@/components/StationFilter/Button";
 import CarConfigurationButton from "@/components/CarConfiguration/Button";
@@ -31,7 +32,7 @@ import { notifications } from "@mantine/notifications";
 import { useDebouncedValue, useHotkeys } from "@mantine/hooks";
 import { NOTIFICATION_TIMEOUT } from "@/model/constants";
 import useTracking from "@/hooks/useTracking";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { buildLogbookRoute } from "@/util/routes";
 import Link from "next/link";
 
@@ -46,7 +47,6 @@ const LocationSearch: FC = () => {
     const t = useTranslations();
     const { trackEvent } = useTracking();
     const userLocationRef = useRef<HTMLButtonElement>(null);
-    const router = useRouter();
     const locale = useLocale();
 
     const inputRef = useRef<HTMLInputElement>(null);
@@ -56,7 +56,7 @@ const LocationSearch: FC = () => {
 
     const searchParams = useSearchParams();
     const isRestored = useRef(false);
-    const [hydrated, setHydrated] = useState(false);
+    const hasMigrated = useAppStore((state) => state.hasMigrated);
 
     const [debouncedInput, cancelDebounce] = useDebouncedValue(
         input,
@@ -74,14 +74,14 @@ const LocationSearch: FC = () => {
     ]);
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setHydrated(true);
-        setTimeout(() => {
+        if (!hasMigrated) return;
+        const timer = setTimeout(() => {
             if (!isRestored.current) {
                 inputRef.current?.focus();
             }
         }, 100);
-    }, []);
+        return () => clearTimeout(timer);
+    }, [hasMigrated]);
 
     const onSearchLocations = useCallback(
         async (manual = false) => {
@@ -160,12 +160,11 @@ const LocationSearch: FC = () => {
     );
 
     useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
         void onSearchLocations(false);
     }, [debouncedInput, onSearchLocations]);
 
     useEffect(() => {
-        if (!hydrated) return;
+        if (!hasMigrated) return;
         if (isRestored.current) return;
 
         if (searchParams.has("search-now")) {
@@ -192,7 +191,7 @@ const LocationSearch: FC = () => {
 
         isRestored.current = true;
     }, [
-        hydrated,
+        hasMigrated,
         searchParams,
         setCoords,
         stationConfig.lastSearchTerm,
@@ -253,7 +252,7 @@ const LocationSearch: FC = () => {
         [setStationConfig, stationConfig.searchHistory],
     );
 
-    if (!hydrated) {
+    if (!hasMigrated) {
         return (
             <Stack gap="xs">
                 <Group>
@@ -363,22 +362,20 @@ const LocationSearch: FC = () => {
                     <CarConfigurationButton />
                 </Box>
                 <Box visibleFrom="md">
-                    <Link href={buildLogbookRoute(locale)}>
-                        <Tooltip label={t("label.refill-log")}>
-                            <ActionIcon
-                                variant="filled"
-                                size="xl"
-                                onClick={() =>
-                                    router.push(buildLogbookRoute(locale))
-                                }
-                            >
-                                <IconBook
-                                    style={{ width: rem(18), height: rem(18) }}
-                                    stroke={1.5}
-                                />
-                            </ActionIcon>
-                        </Tooltip>
-                    </Link>
+                    <Tooltip label={t("label.refill-log")}>
+                        <ActionIcon
+                            component={Link}
+                            href={buildLogbookRoute(locale)}
+                            variant="filled"
+                            size="xl"
+                            aria-label={t("label.refill-log")}
+                        >
+                            <IconBook
+                                style={{ width: rem(18), height: rem(18) }}
+                                stroke={1.5}
+                            />
+                        </ActionIcon>
+                    </Tooltip>
                 </Box>
             </Group>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, memo, useCallback, useEffect, useMemo, useState } from "react";
+import { FC, memo, useCallback, useMemo } from "react";
 import {
     Group,
     rem,
@@ -17,6 +17,7 @@ import {
     radiusTypes,
 } from "@/model";
 import { useStationStore } from "@/store/useStationStore";
+import { useAppStore } from "@/store/useAppStore";
 import { useTranslations } from "next-intl";
 import useTracking from "@/hooks/useTracking";
 
@@ -25,14 +26,9 @@ type StationFilterProps = {};
 const StationFilter: FC<StationFilterProps> = () => {
     const stationConfig = useStationStore((state) => state.stationConfig);
     const setStationConfig = useStationStore((state) => state.setStationConfig);
+    const hasMigrated = useAppStore((state) => state.hasMigrated);
     const { trackFuelTypeChange, trackRadiusChange } = useTracking();
     const t = useTranslations();
-    const [hydrated, setHydrated] = useState(false);
-
-    useEffect(() => {
-        const id = requestAnimationFrame(() => setHydrated(true));
-        return () => cancelAnimationFrame(id);
-    }, []);
 
     const onFuelTypeChange = useCallback(
         (fuelType: string | null) => {
@@ -74,7 +70,7 @@ const StationFilter: FC<StationFilterProps> = () => {
         [],
     );
 
-    if (!hydrated) {
+    if (!hasMigrated) {
         return (
             <>
                 <SimpleGrid

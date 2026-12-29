@@ -1,18 +1,25 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import { createJSONStorage, persist } from "zustand/middleware";
 import { CarConfiguration } from "@/model";
 import { generateId } from "@/helper/id";
+import { useRefillLogStore } from "@/store/useRefillLogStore";
+
+export const DEFAULT_CAR_ID = "__default__";
 
 export const DEFAULT_CAR: CarConfiguration = {
-    id: generateId(),
-    name: "Mein Auto",
+    id: DEFAULT_CAR_ID,
+    name: "",
     inclusiveReturnTravel: true,
 };
 
-interface CarState {
+type CarStoreState = {
     cars: CarConfiguration[];
     activeCarId: string;
     modalOpened: boolean;
+    _hasHydrated: boolean;
+};
+
+type CarStoreActions = {
     setCars: (cars: CarConfiguration[]) => void;
     setActiveCarId: (id: string) => void;
     addCar: (config: Omit<CarConfiguration, "id">) => void;
@@ -20,18 +27,32 @@ interface CarState {
     deleteCar: (id: string) => void;
     showModal: () => void;
     hideModal: () => void;
-}
+    setHasHydrated: (hydrated: boolean) => void;
+};
 
-export const useCarStore = create<CarState>()(
+export type CarStore = CarStoreState & CarStoreActions;
+
+export const selectActiveCar = (
+    state: Pick<CarStore, "cars" | "activeCarId">,
+): CarConfiguration => {
+    const car = state.cars.find((c) => c.id === state.activeCarId);
+    if (car) return car;
+    if (state.cars.length > 0) return state.cars[0];
+    return DEFAULT_CAR;
+};
+
+export const useCarStore = create<CarStore>()(
     persist(
         (set) => ({
             cars: [],
-            activeCarId: DEFAULT_CAR.id,
+            activeCarId: DEFAULT_CAR_ID,
             modalOpened: false,
+            _hasHydrated: false,
             setCars: (cars) => set({ cars }),
             setActiveCarId: (activeCarId) => set({ activeCarId }),
             showModal: () => set({ modalOpened: true }),
             hideModal: () => set({ modalOpened: false }),
+            setHasHydrated: (_hasHydrated) => set({ _hasHydrated }),
             addCar: (config) => {
                 const newCar: CarConfiguration = {
                     ...config,
@@ -47,7 +68,6 @@ export const useCarStore = create<CarState>()(
                     const exists = state.cars.some((c) => c.id === config.id);
 
                     if (!exists) {
-                        // If it doesn't exist (e.g. editing default car for the first time), add it
                         const newCar = { ...config, id: generateId() };
                         return {
                             cars: [...state.cars, newCar],
@@ -66,33 +86,30 @@ export const useCarStore = create<CarState>()(
                 set((state) => {
                     const newCars = state.cars.filter((c) => c.id !== id);
                     const nextActiveCarId =
-                        state.activeCarId === id && newCars.length > 0
-                            ? newCars[0].id
+                        state.activeCarId === id
+                            ? newCars[0]?.id ?? DEFAULT_CAR_ID
                             : state.activeCarId;
                     return {
                         cars: newCars,
                         activeCarId: nextActiveCarId,
                     };
                 });
+                useRefillLogStore.getState().deleteEntriesByCarId(id);
             },
         }),
         {
             name: "zustand_cars",
+            version: 1,
+            storage: createJSONStorage(() => localStorage),
             partialize: (state) => ({
                 cars: state.cars,
                 activeCarId: state.activeCarId,
             }),
+            onRehydrateStorage: () => (state) => {
+                state?.setHasHydrated(true);
+            },
         },
     ),
 );
 
-export const useActiveCar = () => {
-    return useCarStore((state) => {
-        const car = state.cars.find((c) => c.id === state.activeCarId);
-        if (car) return car;
-
-        if (state.cars.length > 0) return state.cars[0];
-
-        return DEFAULT_CAR;
-    });
-};
+export const useActiveCar = () => useCarStore(selectActiveCar);

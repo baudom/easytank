@@ -1,6 +1,11 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-import { CalculatedStation, Coords, StationFilter } from "@/model";
+import { createJSONStorage, persist } from "zustand/middleware";
+import {
+    CalculatedStation,
+    CarConfiguration,
+    Coords,
+    StationFilter,
+} from "@/model";
 import {
     PARAM_FUEL_TYPE,
     PARAM_LATITUDE,
@@ -18,9 +23,8 @@ import { rem } from "@mantine/core";
 import { sortByNumberAsc } from "@/helper/sortings";
 import { NOTIFICATION_TIMEOUT } from "@/model/constants";
 import { calculateDiscount } from "@/model/ryd";
-import { CarConfiguration } from "@/model";
 
-const DEFAULT_STATION_CONFIG: StationFilter = {
+export const DEFAULT_STATION_CONFIG: StationFilter = {
     radius: 10,
     type: "diesel",
     brands: [],
@@ -36,11 +40,65 @@ const DEFAULT_STATION_CONFIG: StationFilter = {
 
 const iconStyle = { width: rem(18), height: rem(18) };
 
-interface StationState {
+const calculateStationEfficiency = (
+    station: Station,
+    carConfig: CarConfiguration,
+): CalculatedStation => {
+    if (
+        !carConfig ||
+        carConfig.averageConsumption100Km === undefined ||
+        carConfig.averageConsumption100Km <= 0 ||
+        carConfig.refillVolume === undefined ||
+        carConfig.refillVolume <= 0 ||
+        carConfig.inclusiveReturnTravel === undefined
+    ) {
+        return { ...station, refillPrice: undefined };
+    }
+
+    const fuelPerKm = Number(carConfig.averageConsumption100Km) / 100;
+    const fuelConsumptionDistance = fuelPerKm * station.dist;
+    const totalLiter =
+        Number(carConfig.refillVolume) +
+        fuelConsumptionDistance * (carConfig.inclusiveReturnTravel ? 2 : 0);
+
+    const rydDiscount =
+        station.isRydSupportedBrand && carConfig.rydFuelDiscount
+            ? calculateDiscount(
+                  carConfig.refillVolume,
+                  carConfig.rydFuelDiscount,
+              )
+            : 0;
+
+    return {
+        ...station,
+        refillPrice:
+            station.price !== undefined
+                ? Number((totalLiter * station.price - rydDiscount).toFixed(2))
+                : undefined,
+    };
+};
+
+const sortStationsByRefillPrice = (
+    stations: Station[],
+    carConfig: CarConfiguration,
+): CalculatedStation[] =>
+    stations
+        .map((station) => calculateStationEfficiency(station, carConfig))
+        .sort((a, b) =>
+            a.refillPrice !== undefined && b.refillPrice !== undefined
+                ? sortByNumberAsc(a.refillPrice, b.refillPrice)
+                : 0,
+        );
+
+type StationStoreState = {
     loading: boolean;
     coords?: Coords;
     stations?: CalculatedStation[];
     stationConfig: StationFilter;
+    _hasHydrated: boolean;
+};
+
+type StationStoreActions = {
     setLoading: (loading: boolean) => void;
     setCoords: (coords: Coords) => void;
     setStations: (stations: CalculatedStation[]) => void;
@@ -52,18 +110,23 @@ interface StationState {
         carConfig: CarConfiguration,
         t: (key: string, values?: any) => string,
     ) => Promise<void>;
-}
+    setHasHydrated: (hydrated: boolean) => void;
+};
 
-export const useStationStore = create<StationState>()(
+export type StationStore = StationStoreState & StationStoreActions;
+
+export const useStationStore = create<StationStore>()(
     persist(
         (set, get) => ({
             loading: false,
             coords: undefined,
             stations: undefined,
             stationConfig: DEFAULT_STATION_CONFIG,
+            _hasHydrated: false,
             setLoading: (loading) => set({ loading }),
             setCoords: (coords) => set({ coords }),
             setStations: (stations) => set({ stations }),
+            setHasHydrated: (_hasHydrated) => set({ _hasHydrated }),
             setStationConfig: (config) =>
                 set((state) => ({
                     stationConfig: { ...state.stationConfig, ...config },
@@ -71,103 +134,10 @@ export const useStationStore = create<StationState>()(
             recalculateEfficiency: (carConfig) => {
                 const { stations, setStations } = get();
                 if (!stations) return;
-
-                const calculateStationEfficiency = (
-                    station: Station,
-                ): CalculatedStation => {
-                    if (
-                        !carConfig ||
-                        carConfig.averageConsumption100Km === undefined ||
-                        carConfig.refillVolume === undefined ||
-                        carConfig.inclusiveReturnTravel === undefined
-                    ) {
-                        return { ...station, refillPrice: undefined };
-                    }
-
-                    const fuelPerKm =
-                        Number(carConfig.averageConsumption100Km) / 100;
-                    const fuelConsumptionDistance = fuelPerKm * station.dist;
-                    const totalLiter =
-                        Number(carConfig.refillVolume) +
-                        fuelConsumptionDistance *
-                            (carConfig.inclusiveReturnTravel ? 2 : 0);
-
-                    const rydDiscount =
-                        station.isRydSupportedBrand && carConfig.rydFuelDiscount
-                            ? calculateDiscount(
-                                  carConfig.refillVolume,
-                                  carConfig.rydFuelDiscount,
-                              )
-                            : 0;
-
-                    return {
-                        ...station,
-                        refillPrice:
-                            station.price !== undefined
-                                ? Number(
-                                      (
-                                          totalLiter * station.price -
-                                          rydDiscount
-                                      ).toFixed(2),
-                                  )
-                                : undefined,
-                    };
-                };
-
-                setStations(
-                    stations
-                        .map(calculateStationEfficiency)
-                        .sort((a, b) =>
-                            a.refillPrice && b.refillPrice
-                                ? sortByNumberAsc(a.refillPrice, b.refillPrice)
-                                : 0,
-                        ),
-                );
+                setStations(sortStationsByRefillPrice(stations, carConfig));
             },
             fetchStations: async (coords, config, carConfig, t) => {
                 const { setLoading, setStations } = get();
-
-                const calculateStationEfficiency = (
-                    station: Station,
-                ): CalculatedStation => {
-                    if (
-                        !carConfig ||
-                        carConfig.averageConsumption100Km === undefined ||
-                        carConfig.refillVolume === undefined ||
-                        carConfig.inclusiveReturnTravel === undefined
-                    ) {
-                        return { ...station, refillPrice: undefined };
-                    }
-
-                    const fuelPerKm =
-                        Number(carConfig.averageConsumption100Km) / 100;
-                    const fuelConsumptionDistance = fuelPerKm * station.dist;
-                    const totalLiter =
-                        Number(carConfig.refillVolume) +
-                        fuelConsumptionDistance *
-                            (carConfig.inclusiveReturnTravel ? 2 : 0);
-
-                    const rydDiscount =
-                        station.isRydSupportedBrand && carConfig.rydFuelDiscount
-                            ? calculateDiscount(
-                                  carConfig.refillVolume,
-                                  carConfig.rydFuelDiscount,
-                              )
-                            : 0;
-
-                    return {
-                        ...station,
-                        refillPrice:
-                            station.price !== undefined
-                                ? Number(
-                                      (
-                                          totalLiter * station.price -
-                                          rydDiscount
-                                      ).toFixed(2),
-                                  )
-                                : undefined,
-                    };
-                };
 
                 const params = new URLSearchParams();
                 params.append(PARAM_LATITUDE, `${coords.latitude}`);
@@ -195,16 +165,7 @@ export const useStationStore = create<StationState>()(
                     const res: StationSuccessResponse = await response.json();
                     setStations(
                         res && res.stations.length
-                            ? res.stations
-                                  .map(calculateStationEfficiency)
-                                  .sort((a, b) =>
-                                      a.refillPrice && b.refillPrice
-                                          ? sortByNumberAsc(
-                                                a.refillPrice,
-                                                b.refillPrice,
-                                            )
-                                          : 0,
-                                  )
+                            ? sortStationsByRefillPrice(res.stations, carConfig)
                             : [],
                     );
                     return res;
@@ -258,7 +219,12 @@ export const useStationStore = create<StationState>()(
         }),
         {
             name: "zustand_station_config",
+            version: 1,
+            storage: createJSONStorage(() => localStorage),
             partialize: (state) => ({ stationConfig: state.stationConfig }),
+            onRehydrateStorage: () => (state) => {
+                state?.setHasHydrated(true);
+            },
         },
     ),
 );

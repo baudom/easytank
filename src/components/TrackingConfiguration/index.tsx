@@ -1,32 +1,29 @@
 "use client";
 
-import { FC, memo, useCallback, useEffect, useState } from "react";
+import { FC, memo, useCallback, useEffect, useRef } from "react";
 import { useDisclosure } from "@mantine/hooks";
-import { useTrackingStore } from "@/store/useTrackingStore";
+import useTracking from "@/hooks/useTracking";
+import { useAppStore } from "@/store/useAppStore";
 import { useTranslations } from "next-intl";
 import { Anchor, Button, Group, Modal, Text } from "@mantine/core";
-import { LS_ALLOW_TRACKING_OLD } from "@/model/constants";
 
 const TrackingConfiguration: FC = () => {
     const t = useTranslations();
-    const allowTracking = useTrackingStore((state) => state.allowTracking);
-    const setAllowTracking = useTrackingStore(
-        (state) => state.setAllowTracking,
-    );
+    const { trackEvent, allowTracking, setAllowTracking } = useTracking();
+    const hasMigrated = useAppStore((state) => state.hasMigrated);
     const [showModal, { open, close }] = useDisclosure(false);
-    const [hydrated, setHydrated] = useState(false);
+    const hasTrackedPageView = useRef(false);
 
     useEffect(() => {
-        const handle = requestAnimationFrame(() => setHydrated(true));
-        localStorage.removeItem(LS_ALLOW_TRACKING_OLD); // TODO remove in upcoming changes
-        return () => cancelAnimationFrame(handle);
-    }, []);
+        if (!hasMigrated) return;
 
-    useEffect(() => {
-        if (hydrated && typeof allowTracking !== "boolean") {
+        if (typeof allowTracking !== "boolean") {
             open();
+        } else if (allowTracking && !hasTrackedPageView.current) {
+            hasTrackedPageView.current = true;
+            trackEvent();
         }
-    }, [hydrated, allowTracking, open]);
+    }, [hasMigrated, allowTracking, open, trackEvent]);
 
     const changeTrackingAgreement = useCallback(
         (allowed: boolean) => {

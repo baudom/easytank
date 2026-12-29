@@ -2,13 +2,13 @@
 
 import { useEffect } from "react";
 import { useStationStore } from "@/store/useStationStore";
-import { useActiveCar } from "@/store/useCarStore";
+import {
+    selectActiveCar,
+    useActiveCar,
+    useCarStore,
+} from "@/store/useCarStore";
 import { useTranslations } from "next-intl";
 
-/**
- * Headless component that handles data fetching and efficiency recalculation
- * reacting to state changes in StationStore and CarStore.
- */
 export const StationFetcher = () => {
     const t = useTranslations();
     const coords = useStationStore((state) => state.coords);
@@ -19,21 +19,13 @@ export const StationFetcher = () => {
     );
     const carConfig = useActiveCar();
 
-    // Re-fetch stations when coordinates or config change
     useEffect(() => {
-        if (coords && carConfig) {
-            void fetchStations(coords, stationConfig, carConfig, t);
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [
-        coords,
-        stationConfig.type,
-        stationConfig.radius,
-        carConfig,
-        fetchStations,
-    ]);
+        if (!coords) return;
+        const latestStationConfig = useStationStore.getState().stationConfig;
+        const latestCarConfig = selectActiveCar(useCarStore.getState());
+        void fetchStations(coords, latestStationConfig, latestCarConfig, t);
+    }, [coords, stationConfig.type, stationConfig.radius, fetchStations, t]);
 
-    // Recalculate efficiency when car configuration changes
     useEffect(() => {
         if (carConfig) {
             recalculateEfficiency(carConfig);

@@ -17,6 +17,7 @@ const ReleaseNotesModal: FC = () => {
     const currentVersion = process.env.NEXT_PUBLIC_VERSION;
 
     const lastVisitedVersion = useAppStore((state) => state.lastVisitedVersion);
+    const hasMigrated = useAppStore((state) => state.hasMigrated);
     const setLastVisitedVersion = useAppStore(
         (state) => state.setLastVisitedVersion,
     );
@@ -39,13 +40,14 @@ const ReleaseNotesModal: FC = () => {
     }, []);
 
     useEffect(() => {
+        if (!hasMigrated) return;
         if (lastVisitedVersion !== currentVersion) {
             const timeout = setTimeout(() => {
                 void fetchLatestRelease();
             }, 0);
             return () => clearTimeout(timeout);
         }
-    }, [lastVisitedVersion, currentVersion, fetchLatestRelease]);
+    }, [hasMigrated, lastVisitedVersion, currentVersion, fetchLatestRelease]);
 
     useEffect(() => {
         const handleOpen = () => {
