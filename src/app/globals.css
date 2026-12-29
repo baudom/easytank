@@ -3,3 +3,8 @@ body {
     display: flex;
     flex-direction: column;
 }
+
+.mantine-Modal-title {
+    font-weight: bold;
+    font-size: var(--mantine-font-size-xl);
+}

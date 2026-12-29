@@ -11,11 +11,14 @@ import {
     Transition,
 } from "@mantine/core";
 import { useWindowScroll } from "@mantine/hooks";
-import { IconArrowUp } from "@tabler/icons-react";
+import { IconArrowUp, IconBook } from "@tabler/icons-react";
 import StationFilterButton from "@/components/StationFilter/Button";
 import CarConfigurationButton from "@/components/CarConfiguration/Button";
 import UserLocation from "@/components/LocationSerach/UserLocation";
-import { useStationsContext } from "@/context/StationsContext";
+import { useStationStore } from "@/store/useStationStore";
+import { useRouter } from "next/navigation";
+import { useLocale } from "next-intl";
+import { buildLogbookRoute } from "@/util/routes";
 
 const iconStyle = { width: rem(24), height: rem(24) };
 const FAB_SIZE = rem(64);
@@ -28,7 +31,9 @@ const MobileActions: FC = () => {
     const [lastScrollY, setLastScrollY] = useState(0);
     const [visible, setVisible] = useState(true);
     const [fabOpened, setFabOpened] = useState(false);
-    const { setCoords } = useStationsContext();
+    const { setCoords } = useStationStore();
+    const router = useRouter();
+    const locale = useLocale();
 
     useEffect(() => {
         // Hide on scroll down, show on scroll up
@@ -103,6 +108,17 @@ const MobileActions: FC = () => {
                                         <CarConfigurationButton
                                             size={ACTION_SIZE}
                                         />
+                                        <ActionIcon
+                                            size={ACTION_SIZE}
+                                            variant="filled"
+                                            onClick={() =>
+                                                router.push(
+                                                    buildLogbookRoute(locale),
+                                                )
+                                            }
+                                        >
+                                            <IconBook style={iconStyle} />
+                                        </ActionIcon>
                                     </Stack>
                                 )}
                             </Transition>

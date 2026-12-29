@@ -5,24 +5,21 @@ import {
     Button,
     Modal,
     ScrollArea,
-    Text,
     TypographyStylesProvider,
 } from "@mantine/core";
-import { useLocalStorage } from "@mantine/hooks";
-import { LS_LAST_VISITED_VERSION } from "@/model/constants";
+import { useAppStore } from "@/store/useAppStore";
 import { useTranslations } from "next-intl";
 import ReactMarkdown from "react-markdown";
+import { PAYLOAD_OPEN_RELEASE_NOTES } from "@/model/constants";
 
 const ReleaseNotesModal: FC = () => {
     const t = useTranslations();
     const currentVersion = process.env.NEXT_PUBLIC_VERSION;
 
-    const [lastVisitedVersion, setLastVisitedVersion] = useLocalStorage<
-        string | undefined
-    >({
-        key: LS_LAST_VISITED_VERSION,
-        getInitialValueInEffect: true,
-    });
+    const lastVisitedVersion = useAppStore((state) => state.lastVisitedVersion);
+    const setLastVisitedVersion = useAppStore(
+        (state) => state.setLastVisitedVersion,
+    );
 
     const [opened, setOpened] = useState(false);
     const [content, setContent] = useState<string>("");
@@ -54,8 +51,9 @@ const ReleaseNotesModal: FC = () => {
         const handleOpen = () => {
             void fetchLatestRelease();
         };
-        window.addEventListener("openReleaseNotes", handleOpen);
-        return () => window.removeEventListener("openReleaseNotes", handleOpen);
+        window.addEventListener(PAYLOAD_OPEN_RELEASE_NOTES, handleOpen);
+        return () =>
+            window.removeEventListener(PAYLOAD_OPEN_RELEASE_NOTES, handleOpen);
     }, [fetchLatestRelease]);
 
     const handleClose = useCallback(() => {
@@ -67,7 +65,7 @@ const ReleaseNotesModal: FC = () => {
         <Modal
             opened={opened}
             onClose={handleClose}
-            title={<Text size="xl">{t("label.whats-new")}</Text>}
+            title={t("label.whats-new")}
             size="lg"
             scrollAreaComponent={ScrollArea.Autosize}
         >
