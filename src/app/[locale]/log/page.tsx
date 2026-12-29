@@ -103,10 +103,6 @@ const RefillLogPage: FC = () => {
         return [...activeCarLog].sort((a, b) => b.mileage - a.mileage);
     }, [activeCarLog]);
 
-    const lastMileage = useMemo(() => {
-        return sortedLog.length > 0 ? sortedLog[0].mileage : 0;
-    }, [sortedLog]);
-
     const handleEditEntry = useCallback((entry: RefillEntry) => {
         setEntryToEdit(entry);
         setIsEntryModalOpened(true);
@@ -340,7 +336,6 @@ const RefillLogPage: FC = () => {
                 entryToEdit={entryToEdit}
                 activeCarId={activeCarId}
                 carOptions={carOptions}
-                lastMileage={lastMileage}
             />
 
             <DeleteConfirmationModal

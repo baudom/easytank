@@ -1,20 +1,25 @@
+"use client";
+
 import {
     Button,
     Group,
     Modal,
     NumberInput,
+    rem,
     Select,
     Stack,
     Text,
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { DatePickerInput } from "@mantine/dates";
-import { useTranslations } from "next-intl";
+import { useFormatter, useTranslations } from "next-intl";
 import dayjs from "dayjs";
-import React, { FC, useEffect } from "react";
+import React, { FC, useEffect, useMemo, useRef } from "react";
 import { RefillEntry } from "@/model";
 import { useRefillLogStore } from "@/store/useRefillLogStore";
+import { useCarStore } from "@/store/useCarStore";
 import { generateId } from "@/helper/id";
+import { getLastMileageForCar } from "@/helper/refill";
 import { ALLOWED_DECIMAL_SEPARATORS } from "@/model/constants";
 
 export interface RefillEntryModalProps {
@@ -23,8 +28,22 @@ export interface RefillEntryModalProps {
     entryToEdit: RefillEntry | null;
     activeCarId: string;
     carOptions: { value: string; label: string }[];
-    lastMileage: number;
 }
+
+type RefillEntryFormValues = {
+    date: Date | null;
+    mileage: number | string;
+    volume: number | string;
+    price: number | string;
+    totalPrice: number | string;
+    carId: string;
+};
+
+const parseNumeric = (value: number | string): number | null => {
+    if (value === "") return null;
+    const num = Number(value);
+    return Number.isFinite(num) ? num : null;
+};
 
 export const RefillEntryModal: FC<RefillEntryModalProps> = ({
     opened,
@@ -32,45 +51,65 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
     entryToEdit,
     activeCarId,
     carOptions,
-    lastMileage,
 }) => {
     const t = useTranslations();
+    const format = useFormatter();
+    const log = useRefillLogStore((state) => state.log);
     const addEntry = useRefillLogStore((state) => state.addEntry);
     const updateEntry = useRefillLogStore((state) => state.updateEntry);
+    const setActiveCarId = useCarStore((state) => state.setActiveCarId);
+    const lastEditedCostFieldRef = useRef<"price" | "totalPrice">("price");
 
-    const form = useForm<{
-        date: Date | null;
-        mileage: number;
-        volume: number;
-        price: number;
-        totalPrice: number;
-        carId: string;
-    }>({
+    const form = useForm<RefillEntryFormValues>({
         initialValues: {
             date: new Date(),
-            mileage: 0,
-            volume: 0,
-            price: 0,
-            totalPrice: 0,
+            mileage: "",
+            volume: "",
+            price: "",
+            totalPrice: "",
             carId: activeCarId,
         },
         validate: {
-            date: (value) =>
-                !value ? t("label.value-greater-than-zero") : null,
-            mileage: (value) =>
-                value < 0 ? t("label.value-greater-than-zero") : null,
-            volume: (value) =>
-                value <= 0 ? t("label.value-greater-than-zero") : null,
-            price: (value) =>
-                value <= 0 ? t("label.value-greater-than-zero") : null,
-            totalPrice: (value) =>
-                value <= 0 ? t("label.value-greater-than-zero") : null,
+            date: (value) => (!value ? t("label.date-required") : null),
+            mileage: (value, values) => {
+                const num = parseNumeric(value);
+                if (num === null || num < 0) {
+                    return t("label.value-required");
+                }
+                const isDuplicate = log.some(
+                    (entry) =>
+                        entry.carId === values.carId &&
+                        entry.mileage === num &&
+                        entry.id !== entryToEdit?.id,
+                );
+                return isDuplicate ? t("label.duplicate-mileage") : null;
+            },
+            volume: (value) => {
+                const num = parseNumeric(value);
+                return num === null || num <= 0
+                    ? t("label.value-greater-than-zero")
+                    : null;
+            },
+            price: (value) => {
+                const num = parseNumeric(value);
+                return num === null || num <= 0
+                    ? t("label.value-greater-than-zero")
+                    : null;
+            },
+            totalPrice: (value) => {
+                const num = parseNumeric(value);
+                return num === null || num <= 0
+                    ? t("label.value-greater-than-zero")
+                    : null;
+            },
             carId: (value) => (!value ? t("label.select-car") : null),
         },
     });
 
+    // Read latest log from store so edits elsewhere don't reset an open form
     useEffect(() => {
         if (opened) {
+            lastEditedCostFieldRef.current = "price";
             if (entryToEdit) {
                 form.setValues({
                     date: dayjs(entryToEdit.date).toDate(),
@@ -81,45 +120,49 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                     carId: entryToEdit.carId,
                 });
             } else {
+                const lastCarMileage = getLastMileageForCar(
+                    useRefillLogStore.getState().log,
+                    activeCarId,
+                );
                 form.setValues({
                     date: new Date(),
-                    mileage: lastMileage,
-                    volume: 0,
-                    price: 0,
-                    totalPrice: 0,
+                    mileage: lastCarMileage ?? "",
+                    volume: "",
+                    price: "",
+                    totalPrice: "",
                     carId: activeCarId,
                 });
             }
+            form.clearErrors();
         } else {
             form.reset();
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [opened, entryToEdit, activeCarId, lastMileage]);
+    }, [opened, entryToEdit, activeCarId]);
 
-    const handleSubmit = (values: {
-        date: Date | null;
-        mileage: number;
-        volume: number;
-        price: number;
-        totalPrice: number;
-        carId: string;
-    }) => {
-        const entryData = {
-            ...values,
+    const selectedCarLastMileage = useMemo(
+        () => getLastMileageForCar(log, form.values.carId),
+        [log, form.values.carId],
+    );
+
+    const handleSubmit = (values: RefillEntryFormValues) => {
+        const entry: RefillEntry = {
+            id: entryToEdit ? entryToEdit.id : generateId(),
+            carId: values.carId,
             date: dayjs(values.date).format("YYYY-MM-DD"),
+            mileage: Number(values.mileage),
+            volume: Number(values.volume),
+            price: Number(values.price),
+            totalPrice: Number(values.totalPrice),
         };
 
         if (entryToEdit) {
-            updateEntry({
-                ...entryData,
-                id: entryToEdit.id,
-            } as RefillEntry);
+            updateEntry(entry);
         } else {
-            const newEntry: RefillEntry = {
-                ...entryData,
-                id: generateId(),
-            } as RefillEntry;
-            addEntry(newEntry);
+            addEntry(entry);
+            if (entry.carId !== activeCarId) {
+                setActiveCarId(entry.carId);
+            }
         }
         onClose();
     };
@@ -136,6 +179,20 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                         label={t("label.car")}
                         data={carOptions}
                         {...form.getInputProps("carId")}
+                        onChange={(val) => {
+                            if (!val) return;
+                            form.setFieldValue("carId", val);
+                            if (!entryToEdit) {
+                                const nextLastMileage = getLastMileageForCar(
+                                    log,
+                                    val,
+                                );
+                                form.setFieldValue(
+                                    "mileage",
+                                    nextLastMileage ?? "",
+                                );
+                            }
+                        }}
                         required
                         allowDeselect={false}
                     />
@@ -148,6 +205,15 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
 
                     <NumberInput
                         label={t("label.mileage")}
+                        description={
+                            !entryToEdit && selectedCarLastMileage !== null
+                                ? t("label.last-mileage", {
+                                      mileage: format.number(
+                                          selectedCarLastMileage,
+                                      ),
+                                  })
+                                : undefined
+                        }
                         suffix=" km"
                         {...form.getInputProps("mileage")}
                         required
@@ -160,41 +226,43 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                         allowedDecimalSeparators={ALLOWED_DECIMAL_SEPARATORS}
                         {...form.getInputProps("volume")}
                         onChange={(val) => {
-                            const volume = Number(val);
-                            form.setFieldValue("volume", volume);
-                            if (volume > 0) {
-                                const { price, totalPrice } = form.values;
-                                if (
-                                    price > 0 &&
-                                    (!totalPrice || totalPrice === 0)
-                                ) {
-                                    form.setFieldValue(
-                                        "totalPrice",
-                                        Number((volume * price).toFixed(2)),
-                                    );
-                                } else if (
-                                    totalPrice > 0 &&
-                                    (!price || price === 0)
-                                ) {
-                                    form.setFieldValue(
-                                        "price",
-                                        Number(
-                                            (totalPrice / volume).toFixed(3),
-                                        ),
-                                    );
-                                } else if (price > 0 && totalPrice > 0) {
-                                    form.setFieldValue(
-                                        "totalPrice",
-                                        Number((volume * price).toFixed(2)),
-                                    );
-                                }
+                            form.setFieldValue("volume", val);
+                            const volume = parseNumeric(val);
+                            if (volume === null || volume <= 0) return;
+
+                            const price = parseNumeric(form.values.price);
+                            const totalPrice = parseNumeric(
+                                form.values.totalPrice,
+                            );
+
+                            if (
+                                lastEditedCostFieldRef.current ===
+                                    "totalPrice" &&
+                                totalPrice !== null &&
+                                totalPrice > 0
+                            ) {
+                                form.setFieldValue(
+                                    "price",
+                                    Number((totalPrice / volume).toFixed(3)),
+                                );
+                            } else if (price !== null && price > 0) {
+                                form.setFieldValue(
+                                    "totalPrice",
+                                    Number((volume * price).toFixed(2)),
+                                );
+                            } else if (totalPrice !== null && totalPrice > 0) {
+                                form.setFieldValue(
+                                    "price",
+                                    Number((totalPrice / volume).toFixed(3)),
+                                );
                             }
                         }}
                         required
                     />
                     <Group
-                        align="stretch"
+                        align="flex-start"
                         gap="xs"
+                        wrap="nowrap"
                     >
                         <div style={{ flex: 1 }}>
                             <NumberInput
@@ -206,10 +274,18 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                                 }
                                 {...form.getInputProps("price")}
                                 onChange={(val) => {
-                                    const price = Number(val);
-                                    form.setFieldValue("price", price);
-                                    const { volume } = form.values;
-                                    if (volume > 0 && price > 0) {
+                                    lastEditedCostFieldRef.current = "price";
+                                    form.setFieldValue("price", val);
+                                    const price = parseNumeric(val);
+                                    const volume = parseNumeric(
+                                        form.values.volume,
+                                    );
+                                    if (
+                                        volume !== null &&
+                                        volume > 0 &&
+                                        price !== null &&
+                                        price > 0
+                                    ) {
                                         form.setFieldValue(
                                             "totalPrice",
                                             Number((volume * price).toFixed(2)),
@@ -221,10 +297,8 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                         </div>
                         <Text
                             size="xs"
-                            style={{
-                                transform: "rotate(-90deg)",
-                                alignSelf: "center",
-                            }}
+                            c="dimmed"
+                            mt={rem(32)}
                         >
                             {t("text.or")}
                         </Text>
@@ -238,13 +312,19 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                                 }
                                 {...form.getInputProps("totalPrice")}
                                 onChange={(val) => {
-                                    const totalPrice = Number(val);
-                                    form.setFieldValue(
-                                        "totalPrice",
-                                        totalPrice,
+                                    lastEditedCostFieldRef.current =
+                                        "totalPrice";
+                                    form.setFieldValue("totalPrice", val);
+                                    const totalPrice = parseNumeric(val);
+                                    const volume = parseNumeric(
+                                        form.values.volume,
                                     );
-                                    const { volume } = form.values;
-                                    if (volume > 0 && totalPrice > 0) {
+                                    if (
+                                        volume !== null &&
+                                        volume > 0 &&
+                                        totalPrice !== null &&
+                                        totalPrice > 0
+                                    ) {
                                         form.setFieldValue(
                                             "price",
                                             Number(

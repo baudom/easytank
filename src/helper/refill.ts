@@ -48,6 +48,24 @@ export const isValidRefillEntry = (entry: any): entry is RefillEntry => {
 };
 
 /**
+ * Returns the highest recorded mileage for a given car, or null if none exists
+ */
+export const getLastMileageForCar = (
+    log: RefillEntry[],
+    carId: string,
+): number | null => {
+    let maxMileage: number | null = null;
+    for (const entry of log) {
+        if (entry.carId === carId) {
+            if (maxMileage === null || entry.mileage > maxMileage) {
+                maxMileage = entry.mileage;
+            }
+        }
+    }
+    return maxMileage;
+};
+
+/**
  * Validates the entire import file structure
  */
 export const isValidImportData = (
