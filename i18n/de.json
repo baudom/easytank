@@ -47,6 +47,8 @@
     "edit-entry": "Eintrag bearbeiten",
     "delete-entry": "Eintrag löschen",
     "delete-confirmation": "Möchtest du diesen Eintrag wirklich unwiderruflich löschen?",
+    "delete-car-confirmation": "Möchtest du <b>{carName}</b> wirklich unwiderruflich löschen?",
+    "delete-car-with-entries-confirmation": "Möchtest du <b>{carName}</b> und {count, plural, one {den zugehörigen Tankbuch-Eintrag} other {alle # zugehörigen Tankbuch-Einträge}} wirklich unwiderruflich löschen?",
     "import-confirmation": "Möchtest du wirklich alle aktuellen Einträge durch die importierten Daten ersetzen?",
     "reset-log": "Tankbuch zurücksetzen",
     "reset-confirmation": "Möchtest du wirklich <b>das gesamte Tankbuch</b> löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
@@ -100,6 +102,7 @@
   "text": {
     "or": "oder",
     "calculation-availability": "Nur in Einzelkraftstoffsuche verfügbar",
+    "car-calculation-optional": "Optional: Verbrauch und Nachfüllmenge werden nur für die Gesamtkosten-Berechnung in der Einzelkraftstoffsuche benötigt.",
     "location-search": "Suche nach einer bestimmten Adresse oder nutze deinen aktuellen Standort.\n<br></br>Bei der direkten Adresssuche wird deine Eingabe an OpenStreetMap (Nominatim) weitergegeben.",
     "n-places-found": "{count, plural, =0 {Keine Orte gefunden.} one {Es wurde ein Ort gefunden.} other {Es wurden # Orte gefunden.}}",
     "n-stations-found": "{count, plural, =0 {Keine Tankstellen gefunden.} one {Es wurde eine Tankstelle gefunden.} other {Es wurden # Tankstellen gefunden.}}",
