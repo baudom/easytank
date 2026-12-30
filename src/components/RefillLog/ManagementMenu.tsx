@@ -58,9 +58,8 @@ export const ManagementMenu: FC<ManagementMenuProps> = ({
                 <Menu.Target>
                     <Tooltip label={t("label.data-management")}>
                         <ActionIcon
-                            variant="light"
+                            variant="default"
                             size="xl"
-                            color="gray"
                             aria-label={t("label.data-management")}
                         >
                             <IconDatabaseCog
