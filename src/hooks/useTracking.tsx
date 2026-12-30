@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useLocalStorage } from "@mantine/hooks";
-import { LS_TRACKING_AGREEMENT } from "@/model/constants";
+import { useTrackingStore } from "@/store/useTrackingStore";
 import { FuelType, RadiusType } from "@/model";
 
 const TRACK_LANGUAGE = "language-selector";
@@ -24,39 +23,11 @@ type InternalTrackEventKey =
     | typeof TRACK_FUEL_TYPE
     | typeof TRACK_RADIUS;
 
-type TrackingAgreement = {
-    version: number;
-    agreement: boolean;
-};
-
-const LATEST_TRACKING_VERSION = 1;
-
 const useTracking = () => {
-    const [allowTracking, setAllowTracking] = useLocalStorage<
-        boolean | undefined
-    >({
-        key: LS_TRACKING_AGREEMENT,
-        defaultValue: undefined,
-        deserialize: (rawValue) => {
-            if (!rawValue) return undefined;
-
-            const parsed = JSON.parse(rawValue) as Partial<TrackingAgreement>;
-            if (
-                parsed?.version !== LATEST_TRACKING_VERSION ||
-                typeof parsed?.agreement !== "boolean"
-            ) {
-                return undefined;
-            }
-
-            return parsed.agreement;
-        },
-        serialize: (agreement) =>
-            JSON.stringify({
-                version: LATEST_TRACKING_VERSION,
-                agreement,
-            } as TrackingAgreement),
-        getInitialValueInEffect: true,
-    });
+    const allowTracking = useTrackingStore((state) => state.allowTracking);
+    const setAllowTracking = useTrackingStore(
+        (state) => state.setAllowTracking,
+    );
 
     const track = useCallback(
         (key?: InternalTrackEventKey, props?: object) => {

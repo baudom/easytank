@@ -1,5 +1,5 @@
 import { FC, memo } from "react";
-import { useCarConfiguration } from "@/context/CarConfigurationContext";
+import { useActiveCar } from "@/store/useCarStore";
 import { Text } from "@mantine/core";
 import { mapPrice } from "@/helper/mappings";
 import { calculateDiscount } from "@/model/ryd";
@@ -9,19 +9,21 @@ import { RYD_COLOR_KEY } from "@/model/constants";
 type RydSectionProps = Required<Pick<CalculatedStation, "refillPrice">>;
 
 const RydSection: FC<RydSectionProps> = ({ refillPrice }) => {
-    const {
-        carConfig: { rydFuelDiscount, refillVolume },
-    } = useCarConfiguration();
+    const carConfig = useActiveCar();
 
     if (
-        refillVolume === undefined ||
-        rydFuelDiscount === undefined ||
-        rydFuelDiscount <= 0
+        !carConfig ||
+        carConfig.refillVolume === undefined ||
+        carConfig.rydFuelDiscount === undefined ||
+        carConfig.rydFuelDiscount <= 0
     ) {
         return null;
     }
 
-    const discount = calculateDiscount(refillVolume, rydFuelDiscount);
+    const discount = calculateDiscount(
+        carConfig.refillVolume,
+        carConfig.rydFuelDiscount,
+    );
 
     return (
         <Text

@@ -36,5 +36,12 @@ export const theme = createTheme({
                 zIndex: 199,
             },
         },
+        NumberInput: {
+            defaultProps: {
+                hideControls: true,
+                allowNegative: false,
+                clampBehavior: "blur",
+            },
+        },
     },
 });

@@ -3,7 +3,10 @@
 import React, { FC, memo } from "react";
 import { LinkType } from "@/components/Footer/links";
 import { Anchor } from "@mantine/core";
-import { ACTION_RELEASE_NOTES } from "@/model/constants";
+import {
+    ACTION_RELEASE_NOTES,
+    PAYLOAD_OPEN_RELEASE_NOTES,
+} from "@/model/constants";
 
 const Link: FC<LinkType> = ({ label, link, action }) => {
     const handleClick = (
@@ -11,7 +14,7 @@ const Link: FC<LinkType> = ({ label, link, action }) => {
     ) => {
         if (action === ACTION_RELEASE_NOTES) {
             e.preventDefault();
-            window.dispatchEvent(new CustomEvent("openReleaseNotes"));
+            window.dispatchEvent(new CustomEvent(PAYLOAD_OPEN_RELEASE_NOTES));
         }
     };
 

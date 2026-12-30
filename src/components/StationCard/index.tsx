@@ -28,7 +28,7 @@ import { useTranslations } from "next-intl";
 import { RYD_COLOR_KEY } from "@/model/constants";
 import Link from "next/link";
 import { useClipboard } from "@mantine/hooks";
-import { useStationsContext } from "@/context/StationsContext";
+import { useStationStore } from "@/store/useStationStore";
 
 type StationCardProps = {
     station: CalculatedStation;
@@ -37,7 +37,7 @@ type StationCardProps = {
 const StationCard: FC<StationCardProps> = ({ station }) => {
     const t = useTranslations();
     const { primaryColor } = useMantineTheme();
-    const { stationConfig } = useStationsContext();
+    const stationConfig = useStationStore((state) => state.stationConfig);
     const clipboard = useClipboard({ timeout: 2000 });
 
     const stationInfoText = useMemo(() => {

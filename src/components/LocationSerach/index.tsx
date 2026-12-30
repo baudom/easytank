@@ -9,10 +9,13 @@ import {
     Group,
     Pill,
     rem,
+    Skeleton,
     Stack,
+    Tooltip,
     useMantineTheme,
 } from "@mantine/core";
 import {
+    IconBook,
     IconCheck,
     IconCurrentLocationOff,
     IconSearch,
@@ -20,8 +23,9 @@ import {
 import UserLocation from "@/components/LocationSerach/UserLocation";
 import { PARAM_SEARCH } from "@/model/nominatim";
 import { LastSearchTermType, Location } from "@/model";
-import { useStationsContext } from "@/context/StationsContext";
-import { useTranslations } from "next-intl";
+import { useStationStore } from "@/store/useStationStore";
+import { useAppStore } from "@/store/useAppStore";
+import { useLocale, useTranslations } from "next-intl";
 import StationFilterButton from "@/components/StationFilter/Button";
 import CarConfigurationButton from "@/components/CarConfiguration/Button";
 import { notifications } from "@mantine/notifications";
@@ -29,16 +33,21 @@ import { useDebouncedValue, useHotkeys } from "@mantine/hooks";
 import { NOTIFICATION_TIMEOUT } from "@/model/constants";
 import useTracking from "@/hooks/useTracking";
 import { useSearchParams } from "next/navigation";
+import { buildLogbookRoute } from "@/util/routes";
+import Link from "next/link";
 
 const iconStyle = { width: rem(18), height: rem(18) };
 const DEBOUNCE_TIMEOUT = 500;
 
 const LocationSearch: FC = () => {
     const { primaryColor } = useMantineTheme();
-    const { setCoords, stationConfig, setStationConfig } = useStationsContext();
+    const setCoords = useStationStore((state) => state.setCoords);
+    const stationConfig = useStationStore((state) => state.stationConfig);
+    const setStationConfig = useStationStore((state) => state.setStationConfig);
     const t = useTranslations();
     const { trackEvent } = useTracking();
     const userLocationRef = useRef<HTMLButtonElement>(null);
+    const locale = useLocale();
 
     const inputRef = useRef<HTMLInputElement>(null);
     const [input, setInput] = useState("");
@@ -47,7 +56,7 @@ const LocationSearch: FC = () => {
 
     const searchParams = useSearchParams();
     const isRestored = useRef(false);
-    const [hydrated, setHydrated] = useState(false);
+    const hasMigrated = useAppStore((state) => state.hasMigrated);
 
     const [debouncedInput, cancelDebounce] = useDebouncedValue(
         input,
@@ -65,13 +74,14 @@ const LocationSearch: FC = () => {
     ]);
 
     useEffect(() => {
-        setHydrated(true);
-        setTimeout(() => {
+        if (!hasMigrated) return;
+        const timer = setTimeout(() => {
             if (!isRestored.current) {
                 inputRef.current?.focus();
             }
         }, 100);
-    }, []);
+        return () => clearTimeout(timer);
+    }, [hasMigrated]);
 
     const onSearchLocations = useCallback(
         async (manual = false) => {
@@ -150,11 +160,14 @@ const LocationSearch: FC = () => {
     );
 
     useEffect(() => {
-        void onSearchLocations(false);
+        const timer = setTimeout(() => {
+            void onSearchLocations(false);
+        }, 0);
+        return () => clearTimeout(timer);
     }, [debouncedInput, onSearchLocations]);
 
     useEffect(() => {
-        if (!hydrated) return;
+        if (!hasMigrated) return;
         if (isRestored.current) return;
 
         if (searchParams.has("search-now")) {
@@ -172,13 +185,16 @@ const LocationSearch: FC = () => {
                 latitude,
                 longitude,
             } = stationConfig.lastSearchTerm;
-            setInput(lastInput);
-            setCoords({ latitude, longitude });
+
+            setTimeout(() => {
+                setInput(lastInput);
+                setCoords({ latitude, longitude });
+            }, 0);
         }
 
         isRestored.current = true;
     }, [
-        hydrated,
+        hasMigrated,
         searchParams,
         setCoords,
         stationConfig.lastSearchTerm,
@@ -239,6 +255,63 @@ const LocationSearch: FC = () => {
         [setStationConfig, stationConfig.searchHistory],
     );
 
+    if (!hasMigrated) {
+        return (
+            <Stack gap="xs">
+                <Group>
+                    <Skeleton
+                        h={rem(50)}
+                        w={rem(50)}
+                        radius="md"
+                    />
+                    <Box visibleFrom="md">
+                        <Skeleton
+                            h={rem(50)}
+                            w={rem(50)}
+                            radius="md"
+                        />
+                    </Box>
+                    <Skeleton
+                        h={rem(50)}
+                        style={{ flex: 1 }}
+                        radius="md"
+                    />
+                    <Box visibleFrom="md">
+                        <Skeleton
+                            h={rem(50)}
+                            w={rem(50)}
+                            radius="md"
+                        />
+                    </Box>
+                    <Box visibleFrom="md">
+                        <Skeleton
+                            h={rem(50)}
+                            w={rem(50)}
+                            radius="md"
+                        />
+                    </Box>
+                </Group>
+                <Pill.Group>
+                    <Skeleton
+                        h={rem(26)}
+                        w={rem(80)}
+                        radius="xl"
+                    />
+                    <Skeleton
+                        h={rem(26)}
+                        w={rem(60)}
+                        radius="xl"
+                    />
+                    <Skeleton
+                        h={rem(26)}
+                        w={rem(100)}
+                        radius="xl"
+                    />
+                </Pill.Group>
+            </Stack>
+        );
+    }
+
     return (
         <Stack gap="xs">
             <Group>
@@ -248,6 +321,9 @@ const LocationSearch: FC = () => {
                         setCoords({ latitude, longitude })
                     }
                 />
+                <Box visibleFrom="md">
+                    <StationFilterButton />
+                </Box>
                 <Autocomplete
                     style={{ flex: 1 }}
                     ref={inputRef}
@@ -286,10 +362,23 @@ const LocationSearch: FC = () => {
                     }}
                 />
                 <Box visibleFrom="md">
-                    <StationFilterButton />
+                    <CarConfigurationButton />
                 </Box>
                 <Box visibleFrom="md">
-                    <CarConfigurationButton />
+                    <Tooltip label={t("label.refill-log")}>
+                        <ActionIcon
+                            component={Link}
+                            href={buildLogbookRoute(locale)}
+                            variant="filled"
+                            size="xl"
+                            aria-label={t("label.refill-log")}
+                        >
+                            <IconBook
+                                style={{ width: rem(18), height: rem(18) }}
+                                stroke={1.5}
+                            />
+                        </ActionIcon>
+                    </Tooltip>
                 </Box>
             </Group>
 
