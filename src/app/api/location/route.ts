@@ -34,9 +34,12 @@ export async function GET(request: NextRequest) {
     // Query only places in DE since tankerkoenig only supports germany places
     url.searchParams.append(PARAM_SEARCH, `${requestedLocation} Deutschland`);
 
+    const userAgent =
+        process.env.NOMINATIM_USER_AGENT || process.env.NEXT_PUBLIC_NAME;
+
     try {
         const response = await fetch(url.toString(), {
-            headers: { "User-Agent": process.env.NOMINATIM_USER_AGENT },
+            headers: { "User-Agent": userAgent },
             next: {
                 revalidate: 60 * 60 * 24 * 2, // Cache same requests for 48 hours
             },

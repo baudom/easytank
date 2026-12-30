@@ -69,8 +69,7 @@
             {
                 "assets": [
                     "CHANGELOG.md",
-                    "package.json",
-                    "docker-compose.yaml"
+                    "package.json"
                 ]
             }
         ],
