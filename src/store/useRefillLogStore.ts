@@ -13,7 +13,6 @@ type RefillLogStoreActions = {
     updateEntry: (entry: RefillEntry) => void;
     deleteEntry: (id: string) => void;
     deleteEntriesByCarId: (carId: string) => void;
-    replaceCarEntries: (carId: string, entries: RefillEntry[]) => void;
     clearLog: () => void;
     setHasHydrated: (hydrated: boolean) => void;
 };
@@ -39,13 +38,6 @@ export const useRefillLogStore = create<RefillLogStore>()(
             deleteEntriesByCarId: (carId) =>
                 set((state) => ({
                     log: state.log.filter((e) => e.carId !== carId),
-                })),
-            replaceCarEntries: (carId, entries) =>
-                set((state) => ({
-                    log: [
-                        ...state.log.filter((e) => e.carId !== carId),
-                        ...entries,
-                    ],
                 })),
             clearLog: () => set({ log: [] }),
             setHasHydrated: (_hasHydrated) => set({ _hasHydrated }),

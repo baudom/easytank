@@ -50,8 +50,7 @@
     "delete-confirmation": "Möchtest du diesen Eintrag wirklich unwiderruflich löschen?",
     "delete-car-confirmation": "Möchtest du <b>{carName}</b> wirklich unwiderruflich löschen?",
     "delete-car-with-entries-confirmation": "Möchtest du <b>{carName}</b> und {count, plural, one {den zugehörigen Tankbuch-Eintrag} other {alle # zugehörigen Tankbuch-Einträge}} wirklich unwiderruflich löschen?",
-    "import-confirmation": "Möchtest du wirklich alle Einträge für <b>{carName}</b> durch {count, plural, one {1 importierten Eintrag} other {# importierte Einträge}} ersetzen?",
-    "import-backup-confirmation": "Möchtest du wirklich alle aktuellen Fahrzeuge und Einträge durch das Backup ({carCount, plural, one {1 Fahrzeug} other {# Fahrzeuge}}, {entryCount, plural, one {1 Eintrag} other {# Einträge}}) ersetzen?",
+    "import-confirmation": "Möchtest du wirklich alle aktuellen Fahrzeuge und Einträge durch das Backup ({carCount, plural, one {1 Fahrzeug} other {# Fahrzeuge}}, {entryCount, plural, one {1 Eintrag} other {# Einträge}}) ersetzen?",
     "reset-log": "Tankbuch zurücksetzen",
     "reset-confirmation": "Möchtest du wirklich {count, plural, one {den Eintrag} other {alle # Einträge}} im Tankbuch für <b>{carName}</b> löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     "overview": "Gesamtübersicht",
@@ -112,7 +111,6 @@
   },
   "text": {
     "or": "oder",
-    "calculation-availability": "Nur in Einzelkraftstoffsuche verfügbar",
     "car-calculation-optional": "Optional: Verbrauch und Nachfüllmenge werden nur für die Gesamtkosten-Berechnung in der Einzelkraftstoffsuche benötigt.",
     "add-second-entry-hint": "Füge einen zweiten Eintrag hinzu, um Verbrauch und Kosten pro 100 km zu berechnen.",
     "location-search": "Suche nach einer bestimmten Adresse oder nutze deinen aktuellen Standort.\n<br></br>Bei der direkten Adresssuche wird deine Eingabe an OpenStreetMap (Nominatim) weitergegeben.",

@@ -66,21 +66,15 @@ export const RefillLogView: FC<RefillLogViewProps> = ({ locale }) => {
                 updateCar: state.updateCar,
             })),
         );
-    const {
-        log,
-        setLog,
-        deleteEntry,
-        deleteEntriesByCarId,
-        replaceCarEntries,
-    } = useRefillLogStore(
-        useShallow((state) => ({
-            log: state.log,
-            setLog: state.setLog,
-            deleteEntry: state.deleteEntry,
-            deleteEntriesByCarId: state.deleteEntriesByCarId,
-            replaceCarEntries: state.replaceCarEntries,
-        })),
-    );
+    const { log, setLog, deleteEntry, deleteEntriesByCarId } =
+        useRefillLogStore(
+            useShallow((state) => ({
+                log: state.log,
+                setLog: state.setLog,
+                deleteEntry: state.deleteEntry,
+                deleteEntriesByCarId: state.deleteEntriesByCarId,
+            })),
+        );
 
     const carConfig = useMemo(() => {
         const matched = cars.find((c) => c.id === activeCarId);
@@ -176,7 +170,7 @@ export const RefillLogView: FC<RefillLogViewProps> = ({ locale }) => {
                         throw new Error("Invalid file content");
                     }
                     const raw = JSON.parse(content) as unknown;
-                    const parsed = parseImportData(raw, carConfig.id);
+                    const parsed = parseImportData(raw);
                     if (!parsed) {
                         throw new Error("Invalid format");
                     }
@@ -192,19 +186,15 @@ export const RefillLogView: FC<RefillLogViewProps> = ({ locale }) => {
             };
             reader.readAsText(file);
         },
-        [carConfig.id, t],
+        [t],
     );
 
     const confirmImport = useCallback(() => {
         if (!pendingImportData) return;
 
-        if (pendingImportData.version === 2) {
-            setCars(pendingImportData.cars);
-            setActiveCarId(pendingImportData.activeCarId);
-            setLog(pendingImportData.log);
-        } else {
-            replaceCarEntries(carConfig.id, pendingImportData.log);
-        }
+        setCars(pendingImportData.cars);
+        setActiveCarId(pendingImportData.activeCarId);
+        setLog(pendingImportData.log);
 
         setPendingImportData(null);
         setImportModalOpened(false);
@@ -213,15 +203,7 @@ export const RefillLogView: FC<RefillLogViewProps> = ({ locale }) => {
             message: t("label.import-success"),
             color: "green",
         });
-    }, [
-        carConfig.id,
-        pendingImportData,
-        replaceCarEntries,
-        setActiveCarId,
-        setCars,
-        setLog,
-        t,
-    ]);
+    }, [pendingImportData, setActiveCarId, setCars, setLog, t]);
 
     const handleResetLog = useCallback(() => {
         deleteEntriesByCarId(carConfig.id);
@@ -253,15 +235,10 @@ export const RefillLogView: FC<RefillLogViewProps> = ({ locale }) => {
     const importSummary = useMemo<ImportSummary | null>(() => {
         if (!pendingImportData) return null;
         return {
-            version: pendingImportData.version,
-            carCount:
-                pendingImportData.version === 2
-                    ? pendingImportData.cars.length
-                    : 1,
+            carCount: pendingImportData.cars.length,
             entryCount: pendingImportData.log.length,
-            activeCarName: carConfig.name || t("label.my-car"),
         };
-    }, [carConfig.name, pendingImportData, t]);
+    }, [pendingImportData]);
 
     const items = sortedLog.map((entry, index) => {
         const nextEntry = sortedLog[index + 1];
@@ -432,7 +409,6 @@ export const RefillLogView: FC<RefillLogViewProps> = ({ locale }) => {
                                 {overallStats && (
                                     <RefillSummaryCard
                                         stats={overallStats}
-                                        carName={carName}
                                         currentCarConsumption={
                                             carConfig.averageConsumption100Km
                                         }

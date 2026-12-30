@@ -5,10 +5,8 @@ import { useTranslations } from "next-intl";
 import React, { FC } from "react";
 
 export type ImportSummary = {
-    version: 1 | 2;
     carCount: number;
     entryCount: number;
-    activeCarName: string;
 };
 
 export interface ImportConfirmationModalProps {
@@ -35,16 +33,10 @@ export const ImportConfirmationModal: FC<ImportConfirmationModalProps> = ({
             <Stack>
                 {summary && (
                     <Text size="sm">
-                        {summary.version === 2
-                            ? t("label.import-backup-confirmation", {
-                                  carCount: summary.carCount,
-                                  entryCount: summary.entryCount,
-                              })
-                            : t.rich("label.import-confirmation", {
-                                  carName: summary.activeCarName,
-                                  count: summary.entryCount,
-                                  b: (chunks) => <b>{chunks}</b>,
-                              })}
+                        {t("label.import-confirmation", {
+                            carCount: summary.carCount,
+                            entryCount: summary.entryCount,
+                        })}
                     </Text>
                 )}
                 <Group justify="space-between">

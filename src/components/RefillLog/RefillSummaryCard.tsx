@@ -8,7 +8,6 @@ import { OverallRefillStats } from "@/helper/refill";
 
 export type RefillSummaryCardProps = {
     stats: OverallRefillStats;
-    carName: string;
     currentCarConsumption?: number;
     onApplyConsumption: (consumption: number) => void;
 };

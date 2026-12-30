@@ -10,26 +10,20 @@ export type OverallRefillStats = {
     entryCount: number;
 };
 
-export type RefillLogExportV2 = {
+export type RefillLogExport = {
     type: "easytank-refill-log";
-    version: 2;
+    version: 1;
     exportedAt: string;
     activeCarId: string;
     cars: CarConfiguration[];
     log: RefillEntry[];
 };
 
-export type ParsedImportData =
-    | {
-          version: 2;
-          cars: CarConfiguration[];
-          activeCarId: string;
-          log: RefillEntry[];
-      }
-    | {
-          version: 1;
-          log: RefillEntry[];
-      };
+export type ParsedImportData = {
+    cars: CarConfiguration[];
+    activeCarId: string;
+    log: RefillEntry[];
+};
 
 /**
  * Calculates fuel consumption in l/100km
@@ -116,15 +110,15 @@ export const getLastMileageForCar = (
 };
 
 /**
- * Builds a complete multi-car backup export payload (v2)
+ * Builds a complete multi-car backup export payload
  */
 export const buildExportData = (
     cars: CarConfiguration[],
     activeCarId: string,
     log: RefillEntry[],
-): RefillLogExportV2 => ({
+): RefillLogExport => ({
     type: "easytank-refill-log",
-    version: 2,
+    version: 1,
     exportedAt: new Date().toISOString(),
     activeCarId,
     cars,
@@ -237,94 +231,65 @@ const sanitizeRefillEntry = (
 };
 
 /**
- * Validates and sanitizes v2 multi-car backups and legacy v1 single-car exports.
- * Regenerates IDs on import to prevent cross-car/duplicate ID collisions.
+ * Validates and sanitizes a complete multi-car backup export.
+ * Regenerates IDs on import to prevent duplicate ID collisions.
  */
-export const parseImportData = (
-    data: unknown,
-    fallbackCarId: string,
-): ParsedImportData | null => {
-    if (!isPlainObject(data) || data.type !== "easytank-refill-log") {
+export const parseImportData = (data: unknown): ParsedImportData | null => {
+    if (
+        !isPlainObject(data) ||
+        data.type !== "easytank-refill-log" ||
+        data.version !== 1
+    ) {
         return null;
     }
 
-    if (data.version === 2) {
-        if (
-            !Array.isArray(data.cars) ||
-            data.cars.length === 0 ||
-            !Array.isArray(data.log)
-        ) {
+    if (
+        !Array.isArray(data.cars) ||
+        data.cars.length === 0 ||
+        !Array.isArray(data.log)
+    ) {
+        return null;
+    }
+
+    const carIdMap = new Map<string, string>();
+    const cars: CarConfiguration[] = [];
+
+    for (const rawCar of data.cars) {
+        const sanitizedCar = sanitizeCarConfiguration(rawCar);
+        if (!sanitizedCar || carIdMap.has(sanitizedCar.id)) {
             return null;
         }
-
-        const carIdMap = new Map<string, string>();
-        const cars: CarConfiguration[] = [];
-
-        for (const rawCar of data.cars) {
-            const sanitizedCar = sanitizeCarConfiguration(rawCar);
-            if (!sanitizedCar || carIdMap.has(sanitizedCar.id)) {
-                return null;
-            }
-            const nextId = generateId();
-            carIdMap.set(sanitizedCar.id, nextId);
-            cars.push({ ...sanitizedCar, id: nextId });
-        }
-
-        const log: RefillEntry[] = [];
-        for (const rawEntry of data.log) {
-            const sanitizedEntry = sanitizeRefillEntry(rawEntry);
-            if (!sanitizedEntry || !sanitizedEntry.carId) return null;
-            const remappedCarId = carIdMap.get(sanitizedEntry.carId);
-            if (!remappedCarId) return null;
-
-            log.push({
-                id: generateId(),
-                carId: remappedCarId,
-                date: sanitizedEntry.date,
-                mileage: sanitizedEntry.mileage,
-                volume: sanitizedEntry.volume,
-                price: sanitizedEntry.price,
-                totalPrice: sanitizedEntry.totalPrice,
-            });
-        }
-
-        const mappedActiveCarId =
-            typeof data.activeCarId === "string"
-                ? carIdMap.get(data.activeCarId)
-                : undefined;
-
-        return {
-            version: 2,
-            cars,
-            activeCarId: mappedActiveCarId ?? cars[0].id,
-            log,
-        };
+        const nextId = generateId();
+        carIdMap.set(sanitizedCar.id, nextId);
+        cars.push({ ...sanitizedCar, id: nextId });
     }
 
-    if (data.version === 1 || data.version === undefined) {
-        if (!Array.isArray(data.log)) return null;
+    const log: RefillEntry[] = [];
+    for (const rawEntry of data.log) {
+        const sanitizedEntry = sanitizeRefillEntry(rawEntry);
+        if (!sanitizedEntry || !sanitizedEntry.carId) return null;
+        const remappedCarId = carIdMap.get(sanitizedEntry.carId);
+        if (!remappedCarId) return null;
 
-        const log: RefillEntry[] = [];
-        for (const rawEntry of data.log) {
-            const sanitizedEntry = sanitizeRefillEntry(rawEntry);
-            if (!sanitizedEntry) return null;
-
-            log.push({
-                id: generateId(),
-                carId: fallbackCarId,
-                date: sanitizedEntry.date,
-                mileage: sanitizedEntry.mileage,
-                volume: sanitizedEntry.volume,
-                price: sanitizedEntry.price,
-                totalPrice: sanitizedEntry.totalPrice,
-            });
-        }
-
-        return {
-            version: 1,
-            log,
-        };
+        log.push({
+            id: generateId(),
+            carId: remappedCarId,
+            date: sanitizedEntry.date,
+            mileage: sanitizedEntry.mileage,
+            volume: sanitizedEntry.volume,
+            price: sanitizedEntry.price,
+            totalPrice: sanitizedEntry.totalPrice,
+        });
     }
 
-    return null;
+    const mappedActiveCarId =
+        typeof data.activeCarId === "string"
+            ? carIdMap.get(data.activeCarId)
+            : undefined;
+
+    return {
+        cars,
+        activeCarId: mappedActiveCarId ?? cars[0].id,
+        log,
+    };
 };
