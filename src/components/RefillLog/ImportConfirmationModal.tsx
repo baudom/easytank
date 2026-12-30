@@ -1,17 +1,28 @@
+"use client";
+
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import React, { FC } from "react";
+
+export type ImportSummary = {
+    version: 1 | 2;
+    carCount: number;
+    entryCount: number;
+    activeCarName: string;
+};
 
 export interface ImportConfirmationModalProps {
     opened: boolean;
     onClose: () => void;
     onConfirm: () => void;
+    summary: ImportSummary | null;
 }
 
 export const ImportConfirmationModal: FC<ImportConfirmationModalProps> = ({
     opened,
     onClose,
     onConfirm,
+    summary,
 }) => {
     const t = useTranslations();
 
@@ -22,7 +33,20 @@ export const ImportConfirmationModal: FC<ImportConfirmationModalProps> = ({
             title={t("action.import")}
         >
             <Stack>
-                <Text size="sm">{t("label.import-confirmation")}</Text>
+                {summary && (
+                    <Text size="sm">
+                        {summary.version === 2
+                            ? t("label.import-backup-confirmation", {
+                                  carCount: summary.carCount,
+                                  entryCount: summary.entryCount,
+                              })
+                            : t.rich("label.import-confirmation", {
+                                  carName: summary.activeCarName,
+                                  count: summary.entryCount,
+                                  b: (chunks) => <b>{chunks}</b>,
+                              })}
+                    </Text>
+                )}
                 <Group justify="space-between">
                     <Button
                         variant="subtle"

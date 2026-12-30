@@ -1,6 +1,15 @@
 "use client";
 
-import { Badge, Box, Code, Group, Stack, Text, Tooltip } from "@mantine/core";
+import {
+    Badge,
+    Box,
+    Code,
+    Flex,
+    Group,
+    Stack,
+    Text,
+    Tooltip,
+} from "@mantine/core";
 import {
     IconMinus,
     IconRoute,
@@ -31,7 +40,7 @@ export const RefillTimelineStats: FC<RefillTimelineStatsProps> = ({
     const format = useFormatter();
 
     let trend = null;
-    if (trendPercent !== null) {
+    if (distance > 0 && trendPercent !== null) {
         if (Math.abs(trendPercent) < 0.1) {
             trend = { color: "gray", icon: IconMinus, label: "0.0%" };
         } else if (trendPercent < 0) {
@@ -68,122 +77,136 @@ export const RefillTimelineStats: FC<RefillTimelineStatsProps> = ({
                     opacity: 0.4,
                 }}
             />
-            <Group gap="xl">
-                <Tooltip
-                    label={
-                        <Code
-                            bg="transparent"
-                            c="dark"
-                        >
-                            {`(${format.number(volume, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })} l / ${format.number(
-                                distance,
-                            )} km) * 100 = ${format.number(consumption, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })} l/100km`}
-                        </Code>
-                    }
-                    withArrow
-                >
-                    <Stack
-                        gap={0}
-                        style={{ cursor: "help" }}
-                    >
-                        <Text
-                            size="xs"
-                            c="dimmed"
-                            tt="uppercase"
-                            fw={800}
-                        >
-                            {t("label.consumption")} / 100km
-                        </Text>
-                        <Group gap={4}>
-                            <Text
-                                fw={700}
-                                c="blue"
-                                size="sm"
-                            >
-                                {format.number(consumption, {
-                                    minimumFractionDigits: 2,
-                                    maximumFractionDigits: 2,
-                                })}
-                                &nbsp;l
-                            </Text>
-                            {trend && (
-                                <Badge
-                                    color={trend.color}
-                                    variant="light"
-                                    size="sm"
-                                    px={4}
-                                    leftSection={<trend.icon size={10} />}
-                                >
-                                    {trend.label}
-                                </Badge>
-                            )}
-                        </Group>
-                    </Stack>
-                </Tooltip>
-                <Tooltip
-                    label={
-                        <Code
-                            bg="transparent"
-                            c="dark"
-                        >
-                            {`${format.number(consumption, {
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })} l/100km * ${format.number(prevPrice, {
-                                style: "currency",
-                                currency: "EUR",
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 3,
-                            })}/l = ${format.number(costPer100km, {
-                                style: "currency",
-                                currency: "EUR",
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })}/100km`}
-                        </Code>
-                    }
-                    withArrow
-                >
-                    <Stack
-                        gap={0}
-                        style={{ cursor: "help" }}
-                    >
-                        <Text
-                            size="xs"
-                            c="dimmed"
-                            tt="uppercase"
-                            fw={800}
-                        >
-                            {t("label.cost-per-100km")}
-                        </Text>
-                        <Text
-                            fw={700}
-                            c="green"
-                            size="sm"
-                        >
-                            {format.number(costPer100km, {
-                                style: "currency",
-                                currency: "EUR",
-                                minimumFractionDigits: 2,
-                                maximumFractionDigits: 2,
-                            })}
-                        </Text>
-                    </Stack>
-                </Tooltip>
+            {distance <= 0 ? (
                 <Badge
-                    color="blue"
+                    color="gray"
                     size="md"
                     leftSection={<IconRoute size={12} />}
                 >
-                    {format.number(distance)} km
+                    0 km
                 </Badge>
-            </Group>
+            ) : (
+                <Flex
+                    gap={{ base: "md", sm: "xl" }}
+                    align="center"
+                    wrap="wrap"
+                >
+                    <Tooltip
+                        label={
+                            <Code
+                                bg="transparent"
+                                c="inherit"
+                            >
+                                {`(${format.number(volume, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })} l / ${format.number(
+                                    distance,
+                                )} km) * 100 = ${format.number(consumption, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })} l/100km`}
+                            </Code>
+                        }
+                        withArrow
+                    >
+                        <Stack
+                            gap={0}
+                            style={{ cursor: "help" }}
+                        >
+                            <Text
+                                size="xs"
+                                c="dimmed"
+                                tt="uppercase"
+                                fw={800}
+                            >
+                                {t("label.consumption")} / 100km
+                            </Text>
+                            <Group gap={4}>
+                                <Text
+                                    fw={700}
+                                    c="blue"
+                                    size="sm"
+                                >
+                                    {format.number(consumption, {
+                                        minimumFractionDigits: 2,
+                                        maximumFractionDigits: 2,
+                                    })}
+                                    &nbsp;l
+                                </Text>
+                                {trend && (
+                                    <Badge
+                                        color={trend.color}
+                                        variant="light"
+                                        size="sm"
+                                        px={4}
+                                        leftSection={<trend.icon size={10} />}
+                                    >
+                                        {trend.label}
+                                    </Badge>
+                                )}
+                            </Group>
+                        </Stack>
+                    </Tooltip>
+                    <Tooltip
+                        label={
+                            <Code
+                                bg="transparent"
+                                c="inherit"
+                            >
+                                {`${format.number(consumption, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })} l/100km * ${format.number(prevPrice, {
+                                    style: "currency",
+                                    currency: "EUR",
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 3,
+                                })}/l = ${format.number(costPer100km, {
+                                    style: "currency",
+                                    currency: "EUR",
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}/100km`}
+                            </Code>
+                        }
+                        withArrow
+                    >
+                        <Stack
+                            gap={0}
+                            style={{ cursor: "help" }}
+                        >
+                            <Text
+                                size="xs"
+                                c="dimmed"
+                                tt="uppercase"
+                                fw={800}
+                            >
+                                {t("label.cost-per-100km")}
+                            </Text>
+                            <Text
+                                fw={700}
+                                c="green"
+                                size="sm"
+                            >
+                                {format.number(costPer100km, {
+                                    style: "currency",
+                                    currency: "EUR",
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}
+                            </Text>
+                        </Stack>
+                    </Tooltip>
+                    <Badge
+                        color="blue"
+                        size="md"
+                        leftSection={<IconRoute size={12} />}
+                    >
+                        {format.number(distance)} km
+                    </Badge>
+                </Flex>
+            )}
         </Box>
     );
 };

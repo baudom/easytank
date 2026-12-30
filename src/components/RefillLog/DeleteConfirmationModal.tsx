@@ -1,3 +1,5 @@
+"use client";
+
 import { Button, Group, Modal, Stack, Text } from "@mantine/core";
 import { useTranslations } from "next-intl";
 import React, { FC } from "react";

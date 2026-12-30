@@ -198,6 +198,7 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                     />
                     <DatePickerInput
                         label={t("label.date")}
+                        placeholder={t("label.date-format")}
                         {...form.getInputProps("date")}
                         valueFormat={t("label.date-format")}
                         required
@@ -205,6 +206,11 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
 
                     <NumberInput
                         label={t("label.mileage")}
+                        placeholder={
+                            selectedCarLastMileage !== null
+                                ? String(selectedCarLastMileage)
+                                : "50000"
+                        }
                         description={
                             !entryToEdit && selectedCarLastMileage !== null
                                 ? t("label.last-mileage", {
@@ -221,6 +227,10 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
 
                     <NumberInput
                         label={t("label.refill-quantity")}
+                        placeholder={format.number(45, {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2,
+                        })}
                         suffix=" l"
                         decimalScale={2}
                         allowedDecimalSeparators={ALLOWED_DECIMAL_SEPARATORS}
@@ -267,6 +277,10 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                         <div style={{ flex: 1 }}>
                             <NumberInput
                                 label={t("label.price-per-liter")}
+                                placeholder={format.number(1.759, {
+                                    minimumFractionDigits: 3,
+                                    maximumFractionDigits: 3,
+                                })}
                                 suffix=" €"
                                 decimalScale={3}
                                 allowedDecimalSeparators={
@@ -305,6 +319,10 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                         <div style={{ flex: 1 }}>
                             <NumberInput
                                 label={t("label.total-cost-refill")}
+                                placeholder={format.number(79.16, {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}
                                 suffix=" €"
                                 decimalScale={2}
                                 allowedDecimalSeparators={

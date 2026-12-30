@@ -8,6 +8,7 @@ import {
     SimpleGrid,
     Stack,
     Text,
+    Tooltip,
 } from "@mantine/core";
 import { IconEdit, IconGasStation, IconTrash } from "@tabler/icons-react";
 import dayjs from "dayjs";
@@ -35,10 +36,6 @@ export const RefillCard: FC<RefillCardProps> = ({
             radius="md"
             p="md"
             shadow="sm"
-            style={{
-                transition: "transform 200ms ease, shadow 200ms ease",
-                cursor: "default",
-            }}
         >
             <Group
                 justify="space-between"
@@ -63,27 +60,33 @@ export const RefillCard: FC<RefillCardProps> = ({
                             size="lg"
                             fw={900}
                         >
-                            {entry.mileage.toLocaleString()} km
+                            {format.number(entry.mileage)} km
                         </Text>
                     </Group>
                 </Stack>
                 <Group gap="xs">
-                    <ActionIcon
-                        size="lg"
-                        variant="light"
-                        color="blue"
-                        onClick={() => onEdit(entry)}
-                    >
-                        <IconEdit size={16} />
-                    </ActionIcon>
-                    <ActionIcon
-                        size="lg"
-                        variant="light"
-                        color="red"
-                        onClick={() => onDelete(entry.id)}
-                    >
-                        <IconTrash size={16} />
-                    </ActionIcon>
+                    <Tooltip label={t("label.edit-entry")}>
+                        <ActionIcon
+                            size="lg"
+                            variant="light"
+                            color="blue"
+                            onClick={() => onEdit(entry)}
+                            aria-label={t("label.edit-entry")}
+                        >
+                            <IconEdit size={16} />
+                        </ActionIcon>
+                    </Tooltip>
+                    <Tooltip label={t("label.delete-entry")}>
+                        <ActionIcon
+                            size="lg"
+                            variant="light"
+                            color="red"
+                            onClick={() => onDelete(entry.id)}
+                            aria-label={t("label.delete-entry")}
+                        >
+                            <IconTrash size={16} />
+                        </ActionIcon>
+                    </Tooltip>
                 </Group>
             </Group>
 
@@ -100,7 +103,13 @@ export const RefillCard: FC<RefillCardProps> = ({
                     >
                         {t("label.refill-quantity")}
                     </Text>
-                    <Text fw={600}>{entry.volume} l</Text>
+                    <Text fw={600}>
+                        {format.number(entry.volume, {
+                            minimumFractionDigits: 0,
+                            maximumFractionDigits: 2,
+                        })}{" "}
+                        l
+                    </Text>
                 </div>
                 <div>
                     <Text

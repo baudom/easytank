@@ -21,14 +21,12 @@ const BrandHeader: FC<BrandHeaderProps> = ({ homeHref }) => {
         <Box ta="center">
             <Title>
                 {homeHref ? (
-                    <Anchor
-                        component={Link}
+                    <Link
                         href={homeHref}
-                        underline="never"
-                        inherit
+                        style={{ textDecoration: "none", color: "inherit" }}
                     >
                         {titleContent}
-                    </Anchor>
+                    </Link>
                 ) : (
                     titleContent
                 )}

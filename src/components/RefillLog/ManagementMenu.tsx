@@ -14,12 +14,16 @@ interface ManagementMenuProps {
     onExport: () => void;
     onImport: (file: File) => void;
     onReset: () => void;
+    canExport: boolean;
+    canReset: boolean;
 }
 
 export const ManagementMenu: FC<ManagementMenuProps> = ({
     onExport,
     onImport,
     onReset,
+    canExport,
+    canReset,
 }) => {
     const t = useTranslations();
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -57,6 +61,7 @@ export const ManagementMenu: FC<ManagementMenuProps> = ({
                             variant="light"
                             size="xl"
                             color="gray"
+                            aria-label={t("label.data-management")}
                         >
                             <IconDatabaseCog
                                 style={{ width: rem(18), height: rem(18) }}
@@ -71,6 +76,7 @@ export const ManagementMenu: FC<ManagementMenuProps> = ({
                     <Menu.Item
                         leftSection={<IconDownload size={14} />}
                         onClick={onExport}
+                        disabled={!canExport}
                     >
                         {t("action.export")}
                     </Menu.Item>
@@ -85,6 +91,7 @@ export const ManagementMenu: FC<ManagementMenuProps> = ({
                         color="red"
                         leftSection={<IconTrash size={14} />}
                         onClick={onReset}
+                        disabled={!canReset}
                     >
                         {t("action.reset")}
                     </Menu.Item>
