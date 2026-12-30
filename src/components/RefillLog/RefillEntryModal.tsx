@@ -31,7 +31,7 @@ export interface RefillEntryModalProps {
 }
 
 type RefillEntryFormValues = {
-    date: Date | null;
+    date: string | null;
     mileage: number | string;
     volume: number | string;
     price: number | string;
@@ -62,7 +62,7 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
 
     const form = useForm<RefillEntryFormValues>({
         initialValues: {
-            date: new Date(),
+            date: dayjs().format("YYYY-MM-DD"),
             mileage: "",
             volume: "",
             price: "",
@@ -112,7 +112,7 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
             lastEditedCostFieldRef.current = "price";
             if (entryToEdit) {
                 form.setValues({
-                    date: dayjs(entryToEdit.date).toDate(),
+                    date: entryToEdit.date,
                     mileage: entryToEdit.mileage,
                     volume: entryToEdit.volume,
                     price: entryToEdit.price,
@@ -125,7 +125,7 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
                     activeCarId,
                 );
                 form.setValues({
-                    date: new Date(),
+                    date: dayjs().format("YYYY-MM-DD"),
                     mileage: lastCarMileage ?? "",
                     volume: "",
                     price: "",
@@ -149,7 +149,9 @@ export const RefillEntryModal: FC<RefillEntryModalProps> = ({
         const entry: RefillEntry = {
             id: entryToEdit ? entryToEdit.id : generateId(),
             carId: values.carId,
-            date: dayjs(values.date).format("YYYY-MM-DD"),
+            date: values.date
+                ? dayjs(values.date).format("YYYY-MM-DD")
+                : dayjs().format("YYYY-MM-DD"),
             mileage: Number(values.mileage),
             volume: Number(values.volume),
             price: Number(values.price),

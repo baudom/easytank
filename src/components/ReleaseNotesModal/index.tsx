@@ -1,12 +1,7 @@
 "use client";
 
 import { FC, memo, useCallback, useEffect, useState } from "react";
-import {
-    Button,
-    Modal,
-    ScrollArea,
-    TypographyStylesProvider,
-} from "@mantine/core";
+import { Button, Modal, ScrollArea, Typography } from "@mantine/core";
 import { useAppStore } from "@/store/useAppStore";
 import { useTranslations } from "next-intl";
 import ReactMarkdown from "react-markdown";
@@ -71,9 +66,9 @@ const ReleaseNotesModal: FC = () => {
             size="lg"
             scrollAreaComponent={ScrollArea.Autosize}
         >
-            <TypographyStylesProvider>
+            <Typography>
                 <ReactMarkdown>{content}</ReactMarkdown>
-            </TypographyStylesProvider>
+            </Typography>
             <Button
                 fullWidth
                 onClick={handleClose}

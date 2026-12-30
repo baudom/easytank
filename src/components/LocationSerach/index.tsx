@@ -160,7 +160,10 @@ const LocationSearch: FC = () => {
     );
 
     useEffect(() => {
-        void onSearchLocations(false);
+        const timer = setTimeout(() => {
+            void onSearchLocations(false);
+        }, 0);
+        return () => clearTimeout(timer);
     }, [debouncedInput, onSearchLocations]);
 
     useEffect(() => {

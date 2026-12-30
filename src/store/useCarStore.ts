@@ -87,7 +87,7 @@ export const useCarStore = create<CarStore>()(
                     const newCars = state.cars.filter((c) => c.id !== id);
                     const nextActiveCarId =
                         state.activeCarId === id
-                            ? newCars[0]?.id ?? DEFAULT_CAR_ID
+                            ? (newCars[0]?.id ?? DEFAULT_CAR_ID)
                             : state.activeCarId;
                     return {
                         cars: newCars,
