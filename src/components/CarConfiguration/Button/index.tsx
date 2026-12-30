@@ -1,9 +1,10 @@
 "use client";
 
-import { FC } from "react";
+import { FC, useCallback } from "react";
 import { IconCar } from "@tabler/icons-react";
 import { ActionIcon, Tooltip, rem } from "@mantine/core";
-import { useCarConfiguration } from "@/context/CarConfigurationContext";
+import { useCarStore } from "@/store/useCarStore";
+import useTracking from "@/hooks/useTracking";
 import { useTranslations } from "next-intl";
 
 type CarConfigurationButtonProps = {
@@ -13,15 +14,22 @@ type CarConfigurationButtonProps = {
 const CarConfigurationButton: FC<CarConfigurationButtonProps> = ({
     size = "xl",
 }) => {
-    const { showModal } = useCarConfiguration();
+    const showModal = useCarStore((state) => state.showModal);
+    const { trackEvent } = useTracking();
     const t = useTranslations();
+
+    const handleClick = useCallback(() => {
+        showModal();
+        void trackEvent("configure-car");
+    }, [showModal, trackEvent]);
 
     return (
         <Tooltip label={t("label.configure-car")}>
             <ActionIcon
                 size={size}
                 variant="gradient"
-                onClick={showModal}
+                onClick={handleClick}
+                aria-label={t("label.configure-car")}
             >
                 <IconCar
                     style={{ width: rem(18), height: rem(18) }}

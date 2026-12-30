@@ -13,3 +13,6 @@ export const NOTIFICATION_TIMEOUT = 2500;
 export const RYD_COLOR_KEY: DefaultMantineColor = "blue";
 
 export const ACTION_RELEASE_NOTES = "release-notes";
+export const PAYLOAD_OPEN_RELEASE_NOTES = "openReleaseNotes";
+
+export const ALLOWED_DECIMAL_SEPARATORS = [",", "."];

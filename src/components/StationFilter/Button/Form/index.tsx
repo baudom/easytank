@@ -1,7 +1,7 @@
 import { FC, memo, useMemo } from "react";
 import { useForm } from "@mantine/form";
 import { StationFilter } from "@/model";
-import { useStationsContext } from "@/context/StationsContext";
+import { useStationStore } from "@/store/useStationStore";
 import {
     Button,
     Checkbox,
@@ -33,7 +33,8 @@ type StationFilterFormProps = {
 
 const StationFilterForm: FC<StationFilterFormProps> = (props) => {
     const t = useTranslations();
-    const { stationConfig, stations } = useStationsContext();
+    const stationConfig = useStationStore((state) => state.stationConfig);
+    const stations = useStationStore((state) => state.stations);
     const form = useForm<StationFilterFormFields>({
         initialValues: {
             onlyAvailable: stationConfig.onlyAvailable,
@@ -125,13 +126,17 @@ const StationFilterForm: FC<StationFilterFormProps> = (props) => {
 
             <Group justify="space-between">
                 <Button
-                    variant="transparent"
-                    color="red"
+                    variant="subtle"
                     onClick={props.onCancel}
                 >
                     {t("action.cancel")}
                 </Button>
-                <Button type="submit">{t("action.save")}</Button>
+                <Button
+                    variant="gradient"
+                    type="submit"
+                >
+                    {t("action.save")}
+                </Button>
             </Group>
         </form>
     );
