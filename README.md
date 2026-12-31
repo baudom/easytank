@@ -11,7 +11,7 @@ _yes, another gas station finder 😆_
 ## Environment configuration
 
 ```dotenv
-# default values
+# build-time defaults (.env, derived from package.json)
 NEXT_PUBLIC_NAME=$npm_package_name
 NEXT_PUBLIC_HOMEPAGE=$npm_package_homepage
 NEXT_PUBLIC_VERSION=$npm_package_version
@@ -19,23 +19,38 @@ NEXT_PUBLIC_AUTHOR=$npm_package_author_name
 NEXT_PUBLIC_AUTHOR_URL=$npm_package_author_url
 NEXT_PUBLIC_REPOSITORY_URL=$npm_package_repositoryUrl
 
-# .env.local config
-TRACKING_API_HOST=your-api-host
-TRACKING_API_KEY=your-api-key
+# required runtime configuration
 TANKERKOENIG_API_KEY=your-api-key
+
+# optional runtime configuration
 NOMINATIM_USER_AGENT=your-user-agent
-NEXT_PUBLIC_CONTACT_MAIL=your@contact.mail
-NEXT_PUBLIC_STATUS_URL=https://status.your.domain
-NEXT_PUBLIC_RYD_LINK=https://ryd.one/your-link
+TRACKING_API_HOST=https://track.your.domain/script.js
+TRACKING_API_KEY=your-website-id
+GOOGLE_VERIFICATION_ID=your-verification-id
+CONTACT_MAIL=your@contact.mail
+STATUS_URL=https://status.your.domain
+RYD_LINK=https://ryd.one/your-link
 ```
 
-## GitHub CI/CD Environment Configuration
+## Docker / GHCR Deployment
 
-The following secrets / variables must be set within github
+Multi-architecture container images (`linux/amd64`, `linux/arm64`) are published to GitHub Container Registry on each release without any baked-in secrets or deployment build arguments:
 
-```dotenv
-# variables
-NODE_LTS_VERSION=24
+- `ghcr.io/baudom/easytank:latest`
+- `ghcr.io/baudom/easytank:<version>`
+
+All deployment configuration and secrets are injected at runtime via container environment variables:
+
+```bash
+docker run -d \
+  --name easytank \
+  -p 3000:3000 \
+  -e TANKERKOENIG_API_KEY=your-api-key \
+  -e NOMINATIM_USER_AGENT=easytank \
+  -e CONTACT_MAIL=your@contact.mail \
+  -e STATUS_URL=https://status.your.domain \
+  -e RYD_LINK=https://ryd.one/your-link \
+  ghcr.io/baudom/easytank:latest
 ```
 
 ## Getting Started

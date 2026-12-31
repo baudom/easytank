@@ -1,7 +1,8 @@
 import { Group } from "@mantine/core";
 import classes from "./index.module.css";
 import { FC } from "react";
-import links from "./links";
+import { connection } from "next/server";
+import { getFooterLinks } from "./links";
 import Link from "./Link";
 import InstallPWAButton from "@/components/InstallPWAButton";
 import { getTranslations } from "next-intl/server";
@@ -10,7 +11,9 @@ import { LocaleType } from "@/model";
 import AppSettings from "@/components/AppSettings";
 
 const Footer: FC<{ locale: LocaleType }> = async ({ locale }) => {
+    await connection();
     const t = await getTranslations({ locale });
+    const links = getFooterLinks();
 
     return (
         <footer className={classes.footer}>

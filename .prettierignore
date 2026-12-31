@@ -11,8 +11,5 @@ build
 *.svg
 *.md
 
-docker-compose.template.yaml
-docker-compose.yaml
-
 i18n
 .github

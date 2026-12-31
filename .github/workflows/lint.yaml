@@ -9,16 +9,17 @@ jobs:
     name: Run eslint
     runs-on: ubuntu-latest
     steps:
-      - name: Install NodeJS
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ vars.NODE_LTS_VERSION }}
       - name: Code Checkout
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Install NodeJS
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: yarn
       - name: Install Dependencies
-        run: yarn install
+        run: yarn install --frozen-lockfile
       - name: Code Linting
         run: yarn lint

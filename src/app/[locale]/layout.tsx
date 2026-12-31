@@ -17,12 +17,15 @@ import { notFound } from "next/navigation";
 import { DEFAULT_LOCALE, NOTIFICATION_TIMEOUT } from "@/model/constants";
 import { LocaleType, localeTypes } from "@/model";
 import { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+    await connection();
     const { locale = DEFAULT_LOCALE } = await params;
     const t = await getTranslations({ locale, namespace: "metadata" });
+    const googleVerificationId = process.env.GOOGLE_VERIFICATION_ID;
 
     return {
         metadataBase: new URL(process.env.NEXT_PUBLIC_HOMEPAGE),
@@ -61,9 +64,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             icon: "/favicon.ico",
             apple: "/apple-touch-icon.png",
         },
-        verification: {
-            google: process.env.GOOGLE_VERIFICATION_ID,
-        },
+        ...(googleVerificationId
+            ? { verification: { google: googleVerificationId } }
+            : {}),
     };
 }
 
@@ -83,12 +86,15 @@ type Props = {
 };
 
 const Layout: FC<Props> = async ({ children, params }) => {
+    await connection();
     const { locale = DEFAULT_LOCALE } = await params;
     if (!localeTypes.includes(locale as LocaleType)) {
         notFound();
     }
 
     const messages = await getMessages({ locale });
+    const trackingApiHost = process.env.TRACKING_API_HOST;
+    const trackingApiKey = process.env.TRACKING_API_KEY;
 
     return (
         <html
@@ -98,12 +104,14 @@ const Layout: FC<Props> = async ({ children, params }) => {
         >
             <head>
                 <ColorSchemeScript defaultColorScheme="dark" />
-                <script
-                    defer
-                    src={process.env.TRACKING_API_HOST}
-                    data-website-id={process.env.TRACKING_API_KEY}
-                    data-auto-track="false"
-                />
+                {trackingApiHost && trackingApiKey ? (
+                    <script
+                        defer
+                        src={trackingApiHost}
+                        data-website-id={trackingApiKey}
+                        data-auto-track="false"
+                    />
+                ) : null}
             </head>
             <body style={{ minHeight: "100vh" }}>
                 <NextIntlClientProvider

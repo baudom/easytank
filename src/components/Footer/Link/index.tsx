@@ -1,7 +1,7 @@
 "use client";
 
 import React, { FC, memo } from "react";
-import { LinkType } from "@/components/Footer/links";
+import type { LinkType } from "@/components/Footer/links";
 import { Anchor } from "@mantine/core";
 import {
     ACTION_RELEASE_NOTES,

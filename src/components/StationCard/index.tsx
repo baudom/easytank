@@ -32,9 +32,10 @@ import { useStationStore } from "@/store/useStationStore";
 
 type StationCardProps = {
     station: CalculatedStation;
+    rydLink?: string;
 };
 
-const StationCard: FC<StationCardProps> = ({ station }) => {
+const StationCard: FC<StationCardProps> = ({ station, rydLink }) => {
     const t = useTranslations();
     const { primaryColor } = useMantineTheme();
     const stationConfig = useStationStore((state) => state.stationConfig);
@@ -111,13 +112,13 @@ const StationCard: FC<StationCardProps> = ({ station }) => {
             variant: "light",
             children: "ryd",
         };
-        return process.env.NEXT_PUBLIC_RYD_LINK ? (
+        return rydLink ? (
             <Button
                 {...baseProps}
                 variant="light"
                 size="compact-xs"
                 component={Link}
-                href={process.env.NEXT_PUBLIC_RYD_LINK}
+                href={rydLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 rightSection={<IconExternalLink size={10} />}
@@ -125,7 +126,7 @@ const StationCard: FC<StationCardProps> = ({ station }) => {
         ) : (
             <Badge {...baseProps} />
         );
-    }, []);
+    }, [rydLink]);
 
     return (
         <Card
