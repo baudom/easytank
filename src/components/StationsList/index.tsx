@@ -15,7 +15,11 @@ const baseGrid = {
     md: 4,
 };
 
-const StationsList: FC = () => {
+type StationsListProps = {
+    rydLink?: string;
+};
+
+const StationsList: FC<StationsListProps> = ({ rydLink }) => {
     const t = useTranslations();
     const stations = useStationStore((state) => state.stations);
     const loading = useStationStore((state) => state.loading);
@@ -109,7 +113,10 @@ const StationsList: FC = () => {
                             key={s.id}
                             span={baseGrid}
                         >
-                            <StationCard station={s} />
+                            <StationCard
+                                station={s}
+                                rydLink={rydLink}
+                            />
                         </Grid.Col>
                     ))}
                 </Grid>
@@ -132,7 +139,7 @@ const StationsList: FC = () => {
                 {t("text.n-stations-found", { count: 0 })}
             </Text>
         );
-    }, [filteredStations, loading, stations, t]);
+    }, [filteredStations, loading, rydLink, stations, t]);
 };
 
 export default StationsList;

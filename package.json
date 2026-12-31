@@ -14,9 +14,7 @@
         "start": "next start",
         "lint": "eslint . --max-warnings=0",
         "lint:fix": "eslint . --fix",
-        "prettify": "prettier --write .",
-        "gen:docker-compose": "sed -e \"s/{IMAGE_NAME}/$npm_package_name/g\" -e \"s/{IMAGE_VERSION}/$npm_package_version/g\" docker-compose.template.yaml > docker-compose.yaml",
-        "postversion": "yarn gen:docker-compose"
+        "prettify": "prettier --write ."
     },
     "dependencies": {
         "@mantine/core": "^9.9.3",

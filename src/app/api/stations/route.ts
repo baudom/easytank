@@ -56,13 +56,19 @@ export async function GET(request: NextRequest) {
         );
     }
 
+    const apiKey = process.env.TANKERKOENIG_API_KEY;
+    if (!apiKey) {
+        console.error("Missing TANKERKOENIG_API_KEY environment variable.");
+        return createErrorResponse("Missing API key configuration.");
+    }
+
     const url = new URL(BASE_URL);
     url.searchParams.append(PARAM_LATITUDE, latitude);
     url.searchParams.append(PARAM_LONGITUDE, longitude);
     url.searchParams.append(PARAM_RADIUS, `${radius}`);
     url.searchParams.append(PARAM_FUEL_TYPE, fuelType);
     url.searchParams.append(PARAM_SORT, fuelType === "all" ? "dist" : "price");
-    url.searchParams.append(PARAM_API_KEY, process.env.TANKERKOENIG_API_KEY);
+    url.searchParams.append(PARAM_API_KEY, apiKey);
 
     try {
         const response = await fetch(url.toString(), {

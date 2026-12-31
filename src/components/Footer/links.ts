@@ -7,30 +7,41 @@ export type LinkType = {
     action?: string;
 };
 
-const links: LinkType[] = [
-    {
-        link: process.env.NEXT_PUBLIC_REPOSITORY_URL as string,
-        label: `${process.env.NEXT_PUBLIC_NAME} made with ❤️ by ${process.env.NEXT_PUBLIC_AUTHOR}`,
-    },
-    {
-        link: "#",
-        label: `Release v${process.env.NEXT_PUBLIC_VERSION}`,
-        action: ACTION_RELEASE_NOTES,
-    },
-    {
-        link: "https://www.tankerkoenig.de",
-        label: `Stations by Tankerkoenig`,
-    },
-    {
-        link: "https://openstreetmap.org/copyright",
-        label: `Locations by OpenStreetMap`,
-    },
-    { link: process.env.NEXT_PUBLIC_STATUS_URL as string, label: "Status" },
-    {
-        link: `mailto:${process.env.NEXT_PUBLIC_CONTACT_MAIL}`,
-        label: "Kontakt",
-        labelKey: "label.contact",
-    },
-];
+export const getFooterLinks = (): LinkType[] => {
+    const links: LinkType[] = [
+        {
+            link: process.env.NEXT_PUBLIC_REPOSITORY_URL,
+            label: `${process.env.NEXT_PUBLIC_NAME} made with ❤️ by ${process.env.NEXT_PUBLIC_AUTHOR}`,
+        },
+        {
+            link: "#",
+            label: `Release v${process.env.NEXT_PUBLIC_VERSION}`,
+            action: ACTION_RELEASE_NOTES,
+        },
+        {
+            link: "https://www.tankerkoenig.de",
+            label: "Stations by Tankerkoenig",
+        },
+        {
+            link: "https://openstreetmap.org/copyright",
+            label: "Locations by OpenStreetMap",
+        },
+    ];
 
-export default links;
+    if (process.env.STATUS_URL) {
+        links.push({
+            link: process.env.STATUS_URL,
+            label: "Status",
+        });
+    }
+
+    if (process.env.CONTACT_MAIL) {
+        links.push({
+            link: `mailto:${process.env.CONTACT_MAIL}`,
+            label: "Kontakt",
+            labelKey: "label.contact",
+        });
+    }
+
+    return links;
+};
