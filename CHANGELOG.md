@@ -1,3 +1,10 @@
+## [1.16.0]([secure]/easytank/compare/v1.15.1...v1.16.0) (2026-12-31)
+
+### 🚀 Features
+
+* **#136:** Log book and multiple car management ([#151]([secure]/easytank/issues/151)) ([0161a9e]([secure]/easytank/commit/0161a9e3ae80ee975dbee62b70934f1e26f0b35a)), closes [#136]([secure]/easytank/issues/136)
+* Migrate to GHCR ([#152]([secure]/easytank/issues/152)) ([f0a13c3]([secure]/easytank/commit/f0a13c3464e7b28a86dd18ffe4b578c5a744e1ff))
+
 ## [1.15.1](https://github.com/baudom/easytank/compare/v1.15.0...v1.15.1) (2026-10-28)
 
 ### 🪲 Bug Fixes
